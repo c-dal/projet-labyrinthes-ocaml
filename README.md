@@ -1,7 +1,8 @@
 # Projet ProjetIPF
 
 ## Membres
-Dallais Chloé \n
+Dallais Chloé
+
 Guicherd Jade
 
 ## Description
