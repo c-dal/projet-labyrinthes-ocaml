@@ -1,4 +1,11 @@
-let f = read_line()
+let display_help_message () =
+  Printf.printf "                               En-tête a faire \n Mettre une message d'aide s'il n'y a pas d'argument dans la ligne de commande ? \n\n";
+  (*Lecture et affichage d'un fichier*)
+  Printf.printf "./maze.exe print fichier : fichier est de format .laby. \nLit et affiche le fichier. \n\n";
+  (*Résolution d'un labyrinthe*)
+  Printf.printf "./maze.exe solve fichier : fichier est de format .laby. \nRésout le labyrinthe contenu dans le fichier. \n\n";
+  (*Génération aléatoire d'un labyrinthe*)
+  Printf.printf "./maze.exe random n m : n est la hauteur et m la largeur du labyrinthe. \nGénère un labyrinthe aléatoire avec les propriétés demandées. \n\n"
 
 let dump_file in_c =
   let rec loop in_c =
@@ -13,4 +20,22 @@ let dump_file in_c =
         close_in in_c
   in loop in_c 
 
-let () = dump_file (open_in f)
+let read_and_print fichier =
+  Printf.printf "Affichage du labyrinthe :\n";
+  dump_file (open_in fichier)
+
+let solve fichier =
+  Printf.printf "Résolution à faire !\n"
+
+let random_generation n m =
+  Printf.printf "Génération aléatoire à faire !\n"
+;;
+
+match Array.to_list Sys.argv with
+  [ _; "--help" ] -> display_help_message ()
+| [ _; "print"; fichier ] -> if not (Sys.file_exists fichier) then Printf.printf "Le fichier '%s' n'existe pas\n" fichier
+                             else read_and_print fichier
+| [ _; "solve"; fichier ] -> if not (Sys.file_exists fichier) then Printf.printf "Le fichier '%s' n'existe pas\n" fichier
+                             else solve fichier
+| [ _; "random"; n; m ] -> random_generation n m
+| _ -> failwith "Ligne de commande invalide"
