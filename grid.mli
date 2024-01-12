@@ -11,14 +11,20 @@ type case
 type grid
 (** Le type des grilles de labyrinthe **)
 
-val init_case : grid -> int -> int -> case
-(** Prend une grille et deux entiers strictement positifs en paramètre. Renvoie une case vide de coordonnées (i, j), avec i et j des coordonnées compatibles avec la grille g en paramètre **)
-
 val set_case : grid -> (int*int) -> case
-(** Prend une grille et des coordonnées en paramètre. Donne les bonnes coordonées à la case qui se trouve à la case (i, j) de la grille en paramètre **)
+(** [set_case] renvoie une case vide de coordonnées [i], [j] (qui doivent être des indices valides de la grille [g]) **)
+
+val set_char : grid -> (int*int) -> string -> case
+(** [set_char] renvoie la case de coordonnées [cd] dans la grille [g] avec son champ char mis à [ch]. Les seuls valeurs possibles pour [ch] sont 'S', 'E', 'N', 'V', sinon rien ne change. [cd] doivent être des indices valides de la grille [g] **)
+
+val add_wall : grid -> (int*int) -> string -> case
+(** [add_wall] renvoie la case de coordonnées [cd] dans la grille [g] avec son mur [m] mis à true. Les seuls valeurs possibles pour [m] sont 'h', 'd', 'b', 'g', sinon aucun mur ne change. [cd] doivent être des indices valides de la grille [g] **)
+
+val del_wall : grid -> (int*int) -> string -> case
+(** [del_wall] renvoie la case de coordonnées [cd] dans la grille [g] avec son mur [m] mis à false. Les seuls valeurs possibles pour [m] sont 'h', 'd', 'b', 'g', sinon aucun mur ne change. [cd] doivent être des indices valides de la grille [g] **)
 
 val init_grid : int -> int -> grid
-(** Crée une grille de n lignes et m colonnes dont toutes les cases sont vides et sans murs, et initialise les coordonnées selon les indices du tableau **)
+(** [init_grid] crée une grille de [n] lignes et [m] colonnes dont toutes les cases sont vides et sans murs, et initialise les coordonnées selon les indices du tableau **)
 
 val from_file : in_channel -> grid
 (** [from_file c_in] lit les lignes se trouvant dans le descripteur de fichier [c_in] et construit une grille. Peut lever une exception si le fichier n’est pas au bon format **)

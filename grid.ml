@@ -6,48 +6,52 @@ type case = {
 
 type grid = (case array) array
 
-let init_case g i j =
-  if i < 0 || j < 0 || i >= Array.length g || j >= Array.length g.(0) then failwith "Coordonnées invalides"
-  else {coord = (i, j); char = "N"; walls = [false; false; false; false]}
-
 let set_case g cd =
   let i, j = cd in 
   if i < 0 || j < 0 || i >= Array.length g || j >= Array.length g.(0) then failwith "Coordonnées invalides"
-  (* il faut penser à changer les coordonnees de la case si elles sont a (-1,-1) *)
-  else {coord = cd; char = ch; walls = w}
+  else begin
+    let c = g.(i).(j) in
+    {coord = cd; char = c.char; walls = c.walls}
+  end
 
 let set_char g cd ch =
-  (* On ne peut pas faire set_char si la case n'a pas déjà des coordonnées valides dans la grille : il faut déjà avoir fait un set_case *)
   let i, j = cd in
   let c = g.(i).(j) in
-  if c.coord != cd then failwith "Coordonées invalides"
-  else {coord = cd; char = ch; walls = c.walls}
+  if c.coord != cd || i < 0 || j < 0 then failwith "Coordonnées invalides"
+  else begin
+    match ch with
+	  | "s" | "S" -> {coord = cd; char = "S"; walls = c.walls}
+	  | "e" | "E" -> {coord = cd; char = "E"; walls = c.walls}
+	  | "n" | "N" -> {coord = cd; char = "N"; walls = c.walls}
+	  | "v" | "V" -> {coord = cd; char = "V"; walls = c.walls}
+	  | _ -> c
 
 let add_wall g cd m =
-  (* Les seuls valeurs possibles pour m sont 'h', 'd', 'b', 'g', ce qui permet d'identifier le mur à ajouter. Si un autre caractère est pris en paramètre, aucun mur ne change *)
   let i, j = cd in
   let c = g.(i).(j) in
-  if c.coord != cd then failwith "Coordonées invalides"
+  if c.coord != cd then failwith "Coordonnées invalides"
   else begin
     match m with
       | "h" -> {coord = cd; char = ch; walls = [true; c.walls.(1); c.walls.(2); c.walls.(3)]
       | "d" -> {coord = cd; char = ch; walls = [c.walls.(0); true; c.walls.(2); c.walls.(3)]
       | "b" -> {coord = cd; char = ch; walls = [c.walls.(0); c.walls.(1); true; c.walls.(3)]
       | "g" -> {coord = cd; char = ch; walls = [c.walls.(0); c.walls.(1); c.walls.(2); true]
-      | _ -> {coord = cd; char = ch; walls = [c.walls.(0); c.walls.(1); c.walls.(2); c.walls.(3)]
+      | _ -> c
+  end
     
 let del_wall g cd m =
   (* Les seuls valeurs possibles pour m sont 'h', 'd', 'b', 'g', ce qui permet d'identifier le mur à retirer. Si un autre caractère est pris en paramètre, aucun mur ne change *)
   let i, j = cd in
   let c = g.(i).(j) in
-  if c.coord != cd then failwith "Coordonées invalides"
+  if c.coord != cd then failwith "Coordonnées invalides"
   else begin
     match m with
       | "h" -> {coord = cd; char = ch; walls = [false; c.walls.(1); c.walls.(2); c.walls.(3)]
       | "d" -> {coord = cd; char = ch; walls = [c.walls.(0); false; c.walls.(2); c.walls.(3)]
       | "b" -> {coord = cd; char = ch; walls = [c.walls.(0); c.walls.(1); false; c.walls.(3)]
       | "g" -> {coord = cd; char = ch; walls = [c.walls.(0); c.walls.(1); c.walls.(2); false]
-      | _ -> {coord = cd; char = ch; walls = [c.walls.(0); c.walls.(1); c.walls.(2); c.walls.(3)]
+      | _ -> c
+  end
 
 let init_grid n m =
   let g = Array.make_matrix n m {coord = (-1, -1); char = "N"; walls = [false; false; false; false]} in
