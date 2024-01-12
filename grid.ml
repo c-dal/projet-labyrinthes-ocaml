@@ -1,7 +1,7 @@
 type case = {
   coord : (int * int); (* de (0 0) à (n-1 m-1) (numero de ligne, numero de colonne) *)
   char : string;
-  walls : bool list;
+  walls : bool array;
 }
 
 type grid = (case array) array
@@ -25,6 +25,7 @@ let set_char g cd ch =
 	  | "n" | "N" -> {coord = cd; char = "N"; walls = c.walls}
 	  | "v" | "V" -> {coord = cd; char = "V"; walls = c.walls}
 	  | _ -> c
+  end
 
 let add_wall g cd m =
   let i, j = cd in
@@ -32,10 +33,19 @@ let add_wall g cd m =
   if c.coord != cd then failwith "Coordonnées invalides"
   else begin
     match m with
-      | "h" -> {coord = cd; char = ch; walls = [true; c.walls.(1); c.walls.(2); c.walls.(3)]
-      | "d" -> {coord = cd; char = ch; walls = [c.walls.(0); true; c.walls.(2); c.walls.(3)]
-      | "b" -> {coord = cd; char = ch; walls = [c.walls.(0); c.walls.(1); true; c.walls.(3)]
-      | "g" -> {coord = cd; char = ch; walls = [c.walls.(0); c.walls.(1); c.walls.(2); true]
+      | "h" -> 
+        Array.set c.walls 0 true;       
+        c
+      | "d" -> 
+        Array.set c.walls 1 true;  
+        c
+      | "b" -> 
+        Array.set c.walls 2 true; 
+        c
+      | "g" -> 
+        Array.set c.walls 3 true; 
+        c
+      | "" -> c
       | _ -> c
   end
     
@@ -46,20 +56,30 @@ let del_wall g cd m =
   if c.coord != cd then failwith "Coordonnées invalides"
   else begin
     match m with
-      | "h" -> {coord = cd; char = ch; walls = [false; c.walls.(1); c.walls.(2); c.walls.(3)]
-      | "d" -> {coord = cd; char = ch; walls = [c.walls.(0); false; c.walls.(2); c.walls.(3)]
-      | "b" -> {coord = cd; char = ch; walls = [c.walls.(0); c.walls.(1); false; c.walls.(3)]
-      | "g" -> {coord = cd; char = ch; walls = [c.walls.(0); c.walls.(1); c.walls.(2); false]
+      | "h" -> 
+        Array.set c.walls 0 false;       
+        c
+      | "d" -> 
+        Array.set c.walls 1 false;       
+        c
+      | "b" -> 
+        Array.set c.walls 2 false;       
+        c
+      | "g" -> 
+        Array.set c.walls 3 false;       
+        c
+      | "" -> c
       | _ -> c
   end
 
 let init_grid n m =
-  let g = Array.make_matrix n m {coord = (-1, -1); char = "N"; walls = [false; false; false; false]} in
+  let w = Array.make 4 false in
+  let g = Array.make_matrix n m {coord = (-1, -1); char = "N"; walls = w} in
   let rec loop_line i = 
     if i < n then begin
       let rec loop_col j =
         if j < m then begin
-          g.(i).(j) <- init_case g i j;
+          g.(i).(j) <- set_case g (i, j);
           loop_col (j+1)
         end
       in loop_col 0
@@ -83,40 +103,83 @@ let from_file f =
   - Lorsqu'on rencontre un " " ou un + on rappelle la boucle sur le caractère suivant.
   - Lorsqu'on rencontre un E ou un S on modifie seulement l'élément char de la case courante.
   *)
+
+  (* Création d'une grille de la bonne dimension *)
   let in_c = open_in f in
-  let g = init_grid 1 1 in
-  (* Récursion sur les lignes du fichier (in_c), i et j ne changent pas à chaque ligne/colonne du fichier *)
-  let rec loop_line in_c i j =
+  let nb_char = In_channel.length in_c in (* Nombre de caractères dans le fichier *)
+  let line1 = input_line in_c in 
+  let len_line1 = String.length line1 in (* Nombre de caractères dans une ligne *)
+  let nb_line = (Int64.to_int nb_char)/len_line1 in (* Nombre de lignes dans le fichier *)
+  let g = init_grid ((nb_line-1)/2) ((len_line1-1)/2) in
+
+  let f = Array.make 4 false in
+  let t = Array.make 4 true in
+
+  (* Récursion sur les lignes du fichier (in_c), i est incrémenté dans l'appel récursif. *)
+  let rec loop_line in_c i =
     try
       match input_line in_c with
       | e -> 
-        let s = input_line in_c in
-        let ls = String.length s in
-        let a = Array.make ((ls-1)/2) {coord = (-1, -1); char = "N"; walls = [false; false; false; false]} in
-        (* On crée un tableau qui représente une ligne de la grille (!= 1 ligne du fichier) qui contient le bon nombre de cases mais initialisées correctement *)
-        (* Récursion sur les caractères de la ligne du fichier repérsentée par s. On accède à chaque caractère avec l'indice k. *)
+        let line = input_line in_c in
+        if String.length line != len_line1 then failwith "Fichier invalide : lignes de longueurs différentes."
+        let a = g.(i) in
+        (* Récursion sur les caractères de la ligne du fichier repérsentée par line. On accède à chaque caractère avec l'indice k. *)
         let rec loop_char k =
-          if k < ls then begin
-            match s.[k] with
-            | '+' -> loop_char (k+1)
+          if k < len_line1 then begin
+            (* INVERSER LE MATCH SELON LA PARITE DE K ET DE NUM_LIGNE ? *)
+            match line.[k] with
+            | '+' -> 
+              if k%2 = 1 failwith "Fichier invalide : coin mal placé."
+              loop_char (k+1)
             | '|' -> 
-              if k = ls-1 then
-                (* Penser à créer une/des fonction.s qui modifie.nt une case à partir des éléments qu'on lui/leur donne *)
-                Array.set a j {coord = (i, j); char = "N"; walls = [false; true; false; false]}
-              else
-                Array.set a j {coord = (i, j); char = "N"; walls = [false; false; false; true]} 
-            | '-' -> g
-            | 'E' -> g (* !!! ATTENTION !!! On ne peut pas faire un set, car on risquerait d'écraser les infos de la case courante (ex : les murs) *)
-            | 'S' -> g (* IDEM. On va pouvoir utiliser les fonctions mentionnées au-dessus, qui devront prendre en paramètre les coordonnées et une grille *)
-            | ' ' -> loop_char (k+1)
-            | _ -> g (*erreur*)
+              if k%2 = 1 failwith "Fichier invalide : mur vertical mal placé."
+              if k = 0 then begin
+                let c = add_wall g (i, 0) "g" in
+                Array.set a 0 c;
+              end
+              else if k = len_line-1 then begin
+                let c = add_wall g (i, (k/2)-1) "d" in
+                Array.set a ((k/2)-1) c;
+              end
+              else begin
+                let c_droite = add_wall g (i, k/2) "g" in
+                let c_gauche = add_wall g (i, (k/2)-1) "d" in
+                Array.set a (k/2) c_droite;
+                Array.set a ((k/2)-1) c_gauche;
+              end
+              loop_char (k+1)
+            | '-' ->
+              if k%2 = 0 failwith "Fichier invalide : mur horizontal mal placé."
+              if i = nb_line then begin
+                let c = add_wall g (i-1, (k+1)/2) "b" in
+                Array.set g.(i-1) ((k+1)/2) c
+              end
+              else begin
+                let c = add_wall g (i, (k+1)/2) "h" in
+                Array.set g.(i) ((k+1)/2) c
+              end
+              loop_char (k+1)
+            | 'E' -> 
+              let c = set_char g (i, (k+1)/2) "E" in
+              Array.set a ((k+1)/2) c;
+              loop_char (k+1)
+            | 'S' ->
+              let c = set_char g (i, (k+1)/2) "S" in
+              Array.set a ((k+1)/2) c;
+              loop_char (k+1)
+            | ' ' -> 
+              let c = set_char g (i, (k+1)/2) "V" in
+              Array.set a ((k+1)/2) c;
+              loop_char (k+1)
+            | _ -> failwith "Fichier invalide : caractère inconnu." (* Fonction fichier invalide : une bordure tout autour. Verif longueur 1ere ligne. *)
           end
         in loop_char 0
     with
       | End_of_file -> 
           close_in in_c;
           g
-  in loop_line in_c 0 0
+  loop_line in_c (i+1)
+  in loop_line in_c 0
 
 (*
 let dump_file in_c =
@@ -132,5 +195,6 @@ let dump_file in_c =
         close_in in_c
   in loop in_c    
 *)
+
 let print =
   Printf.printf "a faire"
