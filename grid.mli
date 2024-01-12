@@ -11,8 +11,11 @@ type case
 type grid
 (** Le type des grilles de labyrinthe **)
 
-val set_case : grid -> (int*int) -> string -> bool array -> case
-(** Modifie la case de coordonnées cd dans la grille g selon les paramètres ch (E, S, N ou V) et w sa liste de murs **)
+val init_case : grid -> int -> int -> case
+(** Prend une grille et deux entiers strictement positifs en paramètre. Renvoie une case vide de coordonnées (i, j), avec i et j des coordonnées compatibles avec la grille g en paramètre **)
+
+val set_case : grid -> (int*int) -> case
+(** Prend une grille et des coordonnées en paramètre. Donne les bonnes coordonées à la case qui se trouve à la case (i, j) de la grille en paramètre **)
 
 val init_grid : int -> int -> grid
 (** Crée une grille de n lignes et m colonnes dont toutes les cases sont vides et sans murs, et initialise les coordonnées selon les indices du tableau **)
