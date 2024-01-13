@@ -8,7 +8,7 @@ type grid = (case array) array
 
 let set_case g cd =
   let i, j = cd in 
-  if i < 0 || j < 0 || i >= Array.length g || j >= Array.length g.(0) then failwith "Coordonnées invalides"
+  if i < 0 || j < 0 || i >= Array.length g || j >= Array.length g.(0) then failwith "Coordonnées invalides."
   else begin
     let c = g.(i).(j) in
     {coord = cd; char = c.char; walls = c.walls}
@@ -17,7 +17,7 @@ let set_case g cd =
 let set_char g cd ch =
   let i, j = cd in
   let c = g.(i).(j) in
-  if c.coord != cd || i < 0 || j < 0 then failwith "Coordonnées invalides"
+  if c.coord != cd || i < 0 || j < 0 then failwith "Coordonnées invalides."
   else begin
     match ch with
 	  | "s" | "S" -> {coord = cd; char = "S"; walls = c.walls}
@@ -30,7 +30,7 @@ let set_char g cd ch =
 let add_wall g cd m =
   let i, j = cd in
   let c = g.(i).(j) in
-  if c.coord != cd then failwith "Coordonnées invalides"
+  if c.coord != cd then failwith "Coordonnées invalides."
   else begin
     match m with
       | "h" -> 
@@ -53,7 +53,7 @@ let del_wall g cd m =
   (* Les seuls valeurs possibles pour m sont 'h', 'd', 'b', 'g', ce qui permet d'identifier le mur à retirer. Si un autre caractère est pris en paramètre, aucun mur ne change *)
   let i, j = cd in
   let c = g.(i).(j) in
-  if c.coord != cd then failwith "Coordonnées invalides"
+  if c.coord != cd then failwith "Coordonnées invalides."
   else begin
     match m with
       | "h" -> 
@@ -112,9 +112,6 @@ let from_file f =
   let nb_line = (Int64.to_int nb_char)/len_line1 in (* Nombre de lignes dans le fichier *)
   let g = init_grid ((nb_line-1)/2) ((len_line1-1)/2) in
 
-  let f = Array.make 4 false in
-  let t = Array.make 4 true in
-
   (* Récursion sur les lignes du fichier (in_c), i est incrémenté dans l'appel récursif. *)
   let rec loop_line in_c i =
     try
@@ -122,64 +119,78 @@ let from_file f =
       | e -> 
         let line = input_line in_c in
         if String.length line != len_line1 then failwith "Fichier invalide : lignes de longueurs différentes."
-        let a = g.(i) in
-        (* Récursion sur les caractères de la ligne du fichier repérsentée par line. On accède à chaque caractère avec l'indice k. *)
-        let rec loop_char k =
-          if k < len_line1 then begin
-            (* INVERSER LE MATCH SELON LA PARITE DE K ET DE NUM_LIGNE ? *)
-            match line.[k] with
-            | '+' -> 
-              if k%2 = 1 failwith "Fichier invalide : coin mal placé."
-              loop_char (k+1)
-            | '|' -> 
-              if k%2 = 1 failwith "Fichier invalide : mur vertical mal placé."
-              if k = 0 then begin
-                let c = add_wall g (i, 0) "g" in
-                Array.set a 0 c;
-              end
-              else if k = len_line-1 then begin
-                let c = add_wall g (i, (k/2)-1) "d" in
-                Array.set a ((k/2)-1) c;
-              end
-              else begin
-                let c_droite = add_wall g (i, k/2) "g" in
-                let c_gauche = add_wall g (i, (k/2)-1) "d" in
-                Array.set a (k/2) c_droite;
-                Array.set a ((k/2)-1) c_gauche;
-              end
-              loop_char (k+1)
-            | '-' ->
-              if k%2 = 0 failwith "Fichier invalide : mur horizontal mal placé."
-              if i = nb_line then begin
-                let c = add_wall g (i-1, (k+1)/2) "b" in
-                Array.set g.(i-1) ((k+1)/2) c
-              end
-              else begin
-                let c = add_wall g (i, (k+1)/2) "h" in
-                Array.set g.(i) ((k+1)/2) c
-              end
-              loop_char (k+1)
-            | 'E' -> 
-              let c = set_char g (i, (k+1)/2) "E" in
-              Array.set a ((k+1)/2) c;
-              loop_char (k+1)
-            | 'S' ->
-              let c = set_char g (i, (k+1)/2) "S" in
-              Array.set a ((k+1)/2) c;
-              loop_char (k+1)
-            | ' ' -> 
-              let c = set_char g (i, (k+1)/2) "V" in
-              Array.set a ((k+1)/2) c;
-              loop_char (k+1)
-            | _ -> failwith "Fichier invalide : caractère inconnu." (* Fonction fichier invalide : une bordure tout autour. Verif longueur 1ere ligne. *)
-          end
-        in loop_char 0
-    with
-      | End_of_file -> 
-          close_in in_c;
-          g
-  loop_line in_c (i+1)
-  in loop_line in_c 0
+        else begin
+          (* On enregistre la ligne i de la grille g pour pouvoir la modifier et la réinsérer dans g à la fin. *)
+          let a = g.(i) in
+          
+          (* Récursion sur les caractères de la ligne du fichier repérsentée par line. On accède à chaque caractère avec l'indice k. *)
+          let rec loop_char k =
+            if k < len_line1 then begin
+              match line.[k] with
+              | '+' -> 
+                if k mod 2 = 1 then failwith "Fichier invalide : coin mal placé."
+                else loop_char (k+1)
+
+              | '|' -> 
+                if k mod 2 = 1 then failwith "Fichier invalide : mur vertical mal placé."
+                else if k = 0 then begin
+                  let c = add_wall g (i, 0) "g" in
+                  Array.set a 0 c;
+                  loop_char (k+1)
+                end
+                else if k = len_line1-1 then begin
+                  let c = add_wall g (i, (k/2)-1) "d" in
+                  Array.set a ((k/2)-1) c;
+                  loop_char (k+1)
+                end
+                else begin
+                  let c_droite = add_wall g (i, k/2) "g" in
+                  let c_gauche = add_wall g (i, (k/2)-1) "d" in
+                  Array.set a (k/2) c_droite;
+                  Array.set a ((k/2)-1) c_gauche;
+                  loop_char (k+1)
+                end
+
+              | '-' ->
+                if k mod 2 = 0 then failwith "Fichier invalide : mur horizontal mal placé."
+                else if i = nb_line then begin
+                  let c = add_wall g (i-1, (k+1)/2) "b" in
+                  Array.set g.(i-1) ((k+1)/2) c;
+                  loop_char (k+1)
+                end
+                else begin
+                  let c = add_wall g (i, (k+1)/2) "h" in
+                  Array.set g.(i) ((k+1)/2) c;
+                  loop_char (k+1)
+                end
+
+              | 'E' -> 
+                let c = set_char g (i, (k+1)/2) "E" in
+                Array.set a ((k+1)/2) c;
+                loop_char (k+1)
+
+              | 'S' ->
+                let c = set_char g (i, (k+1)/2) "S" in
+                Array.set a ((k+1)/2) c;
+                loop_char (k+1)
+
+              | ' ' -> 
+                let c = set_char g (i, (k+1)/2) "V" in
+                Array.set a ((k+1)/2) c;
+                loop_char (k+1)
+
+              | _ -> failwith "Fichier invalide : caractère inconnu." 
+(* Fonction fichier invalide : une bordure tout autour. Verif longueur 1ere ligne. *)
+            end (* Fin de if k < len_line1 *)
+
+          in loop_char 0;
+          Array.set g i a (* On réinsère la ligne i dans g. *)
+        end (* Fin du else (if String.length line != len_line1) *)
+
+      with End_of_file -> close_in in_c;
+    loop_line in_c (i+1)
+  in loop_line in_c 0;
+  g
 
 (*
 let dump_file in_c =
