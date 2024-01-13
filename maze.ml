@@ -1,5 +1,7 @@
+open Grid
+
 let display_help_message () =
-  Printf.printf "                               En-tête a faire \n Mettre une message d'aide s'il n'y a pas d'argument dans la ligne de commande ? \n\n";
+  Printf.printf "                              Labyrinthes \n\n";
   (*Lecture et affichage d'un fichier*)
   Printf.printf "./maze.exe print fichier : fichier est de format .laby. \nLit et affiche le fichier. \n\n";
   (*Résolution d'un labyrinthe*)
@@ -33,9 +35,9 @@ let random_generation n m =
 
 match Array.to_list Sys.argv with
   [ _; "--help" ] -> display_help_message ()
-| [ _; "print"; fichier ] -> if not (Sys.file_exists fichier) then Printf.printf "Le fichier '%s' n'existe pas\n" fichier
+| [ _; "print"; fichier ] -> if not (Sys.file_exists fichier) then Printf.printf "Le fichier '%s' n'existe pas. \n" fichier
                              else read_and_print fichier
-| [ _; "solve"; fichier ] -> if not (Sys.file_exists fichier) then Printf.printf "Le fichier '%s' n'existe pas\n" fichier
+| [ _; "solve"; fichier ] -> if not (Sys.file_exists fichier) then Printf.printf "Le fichier '%s' n'existe pas. \n" fichier
                              else solve fichier
 | [ _; "random"; n; m ] -> random_generation n m
-| _ -> failwith "Ligne de commande invalide"
+| _ -> failwith "Ligne de commande invalide : essayez avec --help."

@@ -207,5 +207,14 @@ let dump_file in_c =
   in loop in_c    
 *)
 
-let print =
-  Printf.printf "a faire"
+let print g =
+(*  let m = Array.length g in
+  let n = Array.length g.(0) in
+  let rec loop_line i =
+    if i = m-1 
+    let rec loop_col j =
+      Printf.printf "les recursives"
+    in 
+  in *)
+  Printf.printf "la grille"
+
