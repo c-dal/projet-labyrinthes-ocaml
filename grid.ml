@@ -102,7 +102,8 @@ let find_Start g =
     in loop_col 0;
     if i < n then loop_line (i+1)
   in loop_line 0;
-  (s.(0), s.(1))
+  if s.(0) = -1 && s.(1) = -1 then failwith "Labyrinthe invalide : pas de start (find_Start)."
+  else (s.(0), s.(1))
 ;;
 
 let caseH g cd =
