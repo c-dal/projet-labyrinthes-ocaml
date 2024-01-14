@@ -23,6 +23,30 @@ val add_wall : grid -> (int*int) -> string -> case
 val del_wall : grid -> (int*int) -> string -> case
 (** [del_wall] renvoie la case de coordonnées [cd] dans la grille [g] avec son mur [m] mis à false. Les seuls valeurs possibles pour [m] sont 'h', 'd', 'b', 'g', sinon aucun mur ne change. [cd] doivent être des indices valides de la grille [g] *)
 
+val is_End : grid -> (int*int) -> bool
+(** [is_End] renvoie true si la case de coordonnées [cd] dans la grille [g] est la sortie, false sinon *)
+
+val find_Start : grid -> (int*int)
+(** [find_Start] renvoie les coordonnées de la case de départ dans la grille [g] *)
+
+val caseH : grid -> (int*int) -> (int*int)
+(** [caseH] renvoie les coordonnées du voisin du haut de la case de coordonnées [cd] *)
+
+val caseD : grid -> (int*int) -> (int*int)
+(** [caseD] renvoie les coordonnées du voisin de droite de la case de coordonnées [cd] *)
+
+val caseB : grid -> (int*int) -> (int*int)
+(** [caseB] renvoie les coordonnées du voisin du bas de la case de coordonnées [cd] *)
+
+val caseG : grid -> (int*int) -> (int*int)
+(** [caseG] renvoie les coordonnées du voisin de gauche de la case de coordonnées [cd] *)
+
+val neighbours : grid -> (int*int) -> (int*int) array
+(** [neighbours] renvoie un tableau des coordonnées du voisin du haut de la case de coordonnées [cd] *)
+
+val visited : grid -> (int*int) -> bool
+(** [visited] renvoie true si la case de coordonnées [cd] dans la grille [g] a déjà été visitée, false sinon *)
+
 val init_grid : int -> int -> grid
 (** [init_grid] crée une grille de [n>0] lignes et [m>0] colonnes dont toutes les cases sont vides et sans murs, et initialise les coordonnées selon les indices du tableau *)
 

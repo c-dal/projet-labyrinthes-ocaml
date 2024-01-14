@@ -13,11 +13,13 @@ let set_case g cd =
     let c = g.(i).(j) in
     {coord = cd; chara = c.chara; walls = c.walls}
   end
+;;
 
 let set_char g cd ch =
   let i, j = cd in
   let c = g.(i).(j) in
-  if c.coord != cd || i < 0 || j < 0 then failwith "Coordonnees invalides (set_char)."
+  let c1, c2 = c.coord in
+  if c1 != i || c2 != j || i < 0 || j < 0 then failwith "Coordonnees invalides (set_char)."
   else begin
     match ch with
 	  | "s" | "S" -> {coord = cd; chara = "S"; walls = c.walls}
@@ -26,11 +28,13 @@ let set_char g cd ch =
 	  | "v" | "V" -> {coord = cd; chara = "V"; walls = c.walls}
 	  | _ -> c
   end
+;;
 
 let add_wall g cd m =
   let i, j = cd in
   let c = g.(i).(j) in
-  if c.coord != cd then failwith "Coordonnees invalides (add_wall)."
+  let c1, c2 = c.coord in
+  if c1 != i || c2 != j || i < 0 || j < 0 then failwith "Coordonnees invalides (add_wall)."
   else begin
     match m with
       | "h" -> 
@@ -48,12 +52,14 @@ let add_wall g cd m =
       | "" -> c
       | _ -> c
   end
-    
+;;
+
 let del_wall g cd m =
   (* Les seuls valeurs possibles pour m sont 'h', 'd', 'b', 'g', ce qui permet d'identifier le mur à retirer. Si un autre caractère est pris en paramètre, aucun mur ne change *)
   let i, j = cd in
   let c = g.(i).(j) in
-  if c.coord != cd then failwith "Coordonnees invalides (del_wall)."
+  let c1, c2 = c.coord in
+  if c1 != i || c2 != j || i < 0 || j < 0 then failwith "Coordonnees invalides (del_wall)."
   else begin
     match m with
       | "h" -> 
@@ -71,6 +77,67 @@ let del_wall g cd m =
       | "" -> c
       | _ -> c
   end
+;;
+
+let is_End g cd =
+  let i, j = cd in
+  let c = g.(i).(j) in
+  let c1, c2 = c.coord in
+  if c1 != i || c2 != j || i < 0 || j < 0 then failwith "Coordonnees invalides (is_End).";
+  g.(i).(j).chara = "E"
+;;
+
+let find_Start g =
+  let n = Array.length g in
+  let m = Array.length g.(0) in
+  
+  let rec loop_line i =
+    let rec loop_col j =
+      if j = m && i = n then failwith "Labyrinthe invalide : pas de start (find_Start)."
+      else begin
+        if g.(i).(j).chara = "S" then (i, j)
+        else loop_col (j+1)
+      end
+    in loop_col 0
+    if i < n then loop_line (i+1)
+  in loop_line 0
+;;
+
+(*penser à vérifier les coordonnées et que les +-1 sont possibles*)
+let caseH g cd =
+  (* (i-1, j) *)
+  Printf.printf "son voisin du haut\n"
+;;
+
+let caseD g cd =
+  (* (i, j+1) *)
+  Printf.printf "son voisin de droite\n"
+;;
+
+let caseB g cd =
+  (* (i+1, j) *)
+  Printf.printf "son voisin du bas\n"
+;;
+
+let caseG g cd =
+  (* (i, j-1) *)
+  Printf.printf "son voisin de gauche\n"
+;;
+
+let neighbours g cd =
+  (* array des 4 fonctions précédentes *)
+  (* si un voisin n'existe pas ses coordonnées dans le tableau seront (-1, -1) 
+     -> penser à vérifier ça quand on utilisera la fonction !!! *)
+  Printf.printf "tous ses voisins\n"
+;;
+
+let visited g cd =
+  let i, j = cd in
+  let c = g.(i).(j) in
+  let c1, c2 = c.coord in
+  if c1 != i || c2 != j || i < 0 || j < 0 then failwith "Coordonnees invalides (is_End).";
+  g.(i).(j).chara = "V"
+;;
 
 let init_grid n m =
   let w = Array.make 4 false in
@@ -87,6 +154,7 @@ let init_grid n m =
   in loop_line 0;
   (*creer une fonction de test a appeler. si tout va bien on renvoie g, sinon une erreur*)
   g
+;;
 
 let from_file f =
   (* Idée générale :
@@ -109,12 +177,13 @@ let from_file f =
   let nb_char = In_channel.length in_c in (* Nombre de caractères dans le fichier *)
   let line1 = input_line in_c in 
   let len_line1 = String.length line1 in (* Nombre de caractères dans une ligne *)
-  let nb_line = (Int64.to_int nb_char)/len_line1 in (* Nombre de lignes dans le fichier *)
+  let nb_line = ((Int64.to_int nb_char)/len_line1)-1 in (* Nombre de lignes dans le fichier (On retire 1 car il y a la derniere ligne vide dans tous les fichiers )*)
   let g = init_grid ((nb_line-1)/2) ((len_line1-1)/2) in
+  Printf.printf "Il y a %d lignes, %d caracteres dans la 1ere ligne \n" nb_line len_line1;
 
   (* Récursion sur les lignes du fichier (in_c), i est incrémenté dans l'appel récursif. *)
   let rec loop_line in_c i =
-    try
+    if i < nb_line then begin
       match input_line in_c with
       | e -> 
         let line = input_line in_c in
@@ -126,12 +195,13 @@ let from_file f =
           (* Récursion sur les caractères de la ligne du fichier repérsentée par line. On accède à chaque caractère avec l'indice k. *)
           let rec loop_char k =
             if k < len_line1 then begin
+              Printf.printf "car courant : %c, car suivant : %c . \n" line.[k] line.[k+1];
               match line.[k] with
-              | '+' -> 
+              | '+' -> Printf.printf "coucou c'est un + \n";
                 if k mod 2 = 1 then failwith "Fichier invalide : coin mal place."
                 else loop_char (k+1)
 
-              | '|' -> 
+              | '|' -> Printf.printf "coucou c'est un | \n";
                 if k mod 2 = 1 then failwith "Fichier invalide : mur vertical mal place."
                 else if k = 0 then begin
                   let c = add_wall g (i, 0) "g" in
@@ -151,7 +221,7 @@ let from_file f =
                   loop_char (k+1)
                 end
 
-              | '-' ->
+              | '-' -> Printf.printf "coucou c'est un - \n";
                 if k mod 2 = 0 then failwith "Fichier invalide : mur horizontal mal place."
                 else if i = nb_line then begin
                   let c = add_wall g (i-1, (k+1)/2) "b" in
@@ -164,17 +234,17 @@ let from_file f =
                   loop_char (k+1)
                 end
 
-              | 'E' -> 
+              | 'E' -> Printf.printf "coucou c'est un E \n";
                 let c = set_char g (i, (k+1)/2) "E" in
                 Array.set a ((k+1)/2) c;
                 loop_char (k+1)
 
-              | 'S' ->
+              | 'S' -> Printf.printf "coucou c'est un S \n";
                 let c = set_char g (i, (k+1)/2) "S" in
                 Array.set a ((k+1)/2) c;
                 loop_char (k+1)
 
-              | ' ' -> 
+              | ' ' -> Printf.printf "coucou c'est vide \n";
                 let c = set_char g (i, (k+1)/2) "N" in
                 Array.set a ((k+1)/2) c;
                 loop_char (k+1)
@@ -184,11 +254,11 @@ let from_file f =
             end (* Fin de if k < len_line1 *)
 
           in loop_char 0;
-          Array.set g i a (* On réinsère la ligne i dans g. *)
+          Array.set g i a; (* On réinsère la ligne i dans g. *)
+          loop_line in_c (i+1)
         end (* Fin du else (if String.length line != len_line1) *)
-
-      with End_of_file -> close_in in_c;
-    loop_line in_c (i+1)
+    end
+    else close_in in_c;
   in loop_line in_c 0;
   g
 ;;
@@ -205,7 +275,8 @@ let dump_file in_c =
       | End_of_file -> 
         Printf.printf "\n";
         close_in in_c
-  in loop in_c    
+  in loop in_c
+;;
 *)
 
 let print g =
