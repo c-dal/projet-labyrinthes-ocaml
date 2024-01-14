@@ -90,7 +90,10 @@ let is_End g cd =
 let find_Start g =
   let n = Array.length g in
   let m = Array.length g.(0) in
-  
+
+  (* A CHANGER *)
+  (n, m)
+
   let rec loop_line i =
     let rec loop_col j =
       if j = m && i = n then failwith "Labyrinthe invalide : pas de start (find_Start)."
@@ -174,19 +177,43 @@ let from_file f =
 
   (* Création d'une grille de la bonne dimension *)
   let in_c = open_in f in
-  let nb_char = In_channel.length in_c in (* Nombre de caractères dans le fichier *)
+  (* Nombre de caractères dans le fichier *)
+  let nb_char = In_channel.length in_c in 
   let line1 = input_line in_c in 
-  let len_line1 = String.length line1 in (* Nombre de caractères dans une ligne *)
-  let nb_line = ((Int64.to_int nb_char)/len_line1)-1 in (* Nombre de lignes dans le fichier (On retire 1 car il y a la derniere ligne vide dans tous les fichiers )*)
+  (* Nombre de caractères dans une ligne *)
+  let len_line1 = String.length line1 in 
+  (* Nombre de lignes dans le fichier (On retire 1 car il y a la derniere ligne vide dans tous les fichiers )*)
+  let nb_line = ((Int64.to_int nb_char)/len_line1)-1 in 
   let g = init_grid ((nb_line-1)/2) ((len_line1-1)/2) in
   Printf.printf "Il y a %d lignes, %d caracteres dans la 1ere ligne \n" nb_line len_line1;
 
   (* Récursion sur les lignes du fichier (in_c), i est incrémenté dans l'appel récursif. *)
   let rec loop_line in_c i =
-    if i < nb_line then begin
-      match input_line in_c with
+    if i = 0 then begin
+      Printf.printf "i = 0";
+      let a = g.(0) in
+      let rec loop1 k =
+        if k < len_line1 then begin
+          match line1.[k] with
+          | e -> (* c'est la première ligne du fichier, donc elle n'est valide que si les caractères sont + ou - exclusivement.
+                    On vérifie donc en fonction de la parité de k si c'est le bon caractère, sinon le fichier est invalide. *)
+                (* On enregistre la ligne i de la grille g pour pouvoir la modifier et la réinsérer dans g à la fin. *)
+                if (k mod 2 = 0 && e != '+') || (k mod 2 = 1 && e != '-') then 
+                  failwith "Fichier invalide : bordure du haut mal dessinée."
+                else if k mod 2 = 1 then begin
+                  let c = add_wall g (0, ((k+1)/2)) "h" in
+                  Array.set a 0 c;
+                  loop1 (k+1)
+                end
+                else loop1 (k+1) 
+        end
+      in loop1 0 
+    end (* Fin du if i = 0 *)
+    else if i < nb_line then begin
+      let line = input_line in_c in
+      Printf.printf "ligne %d : %s \n" i line;
+      match line with
       | e -> 
-        let line = input_line in_c in
         if String.length line != len_line1 then failwith "Fichier invalide : lignes de longueurs differentes."
         else begin
           (* On enregistre la ligne i de la grille g pour pouvoir la modifier et la réinsérer dans g à la fin. *)
@@ -250,7 +277,7 @@ let from_file f =
                 loop_char (k+1)
 
               | _ -> failwith "Fichier invalide : caractere inconnu." 
-(* Fonction fichier invalide : une bordure tout autour. Verif longueur 1ere ligne. *)
+      (* Fonction fichier invalide : une bordure tout autour. Verif longueur 1ere ligne. *)
             end (* Fin de if k < len_line1 *)
 
           in loop_char 0;

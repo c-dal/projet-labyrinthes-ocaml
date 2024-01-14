@@ -42,7 +42,10 @@ match Array.to_list Sys.argv with
 | [ _; "random"; n; m ] -> random_generation n m
 | [ _; "test"; fichier] -> if not (Sys.file_exists fichier) then Printf.printf "Le fichier '%s' n'existe pas. \n" fichier
                            else begin
+                            Printf.printf "On convertit le fichier en labyrinthe.\n";
                             let laby = from_file fichier in
-                            print laby
+                            Printf.printf "On affiche le labyrinthe : \n";
+                            print laby;
+                            Printf.printf "\n";
                            end
 | _ -> failwith "Ligne de commande invalide : essayez avec --help."
