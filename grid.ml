@@ -230,7 +230,7 @@ let from_file f =
                     modifier et la réinsérer dans g à la fin. *)
                     
                 if (k mod 2 = 0 && e != '+') || (k mod 2 = 1 && e != '-') then 
-                  failwith "Fichier invalide : bordure du haut mal dessinee."
+                  failwith "Fichier invalide : bordure du haut mal dessinee. (from_file)"
                 else if k mod 2 = 1 then begin
                   Printf.printf "avant add_wall : ((k+1)/2) = %d \n" ((k+1)/2);
                   let c = add_wall g (i, k/2) "h" in
@@ -245,11 +245,12 @@ let from_file f =
       in loop1 0 
     end (* Fin du if i = 0 *)
     else if i < nb_line then begin
+      Printf.printf "on est dans le else";
       let line = input_line in_c in
       Printf.printf "ligne %d : %s \n" i line;
       match line with
       | e -> 
-        if String.length line != len_line1 then failwith "Fichier invalide : lignes de longueurs differentes."
+        if String.length line != len_line1 then failwith "Fichier invalide : lignes de longueurs differentes. (from_file)"
         else begin
           (* On enregistre la ligne i de la grille g pour pouvoir la modifier et la réinsérer dans g à la fin. *)
           let a = g.(i) in
@@ -260,11 +261,11 @@ let from_file f =
               Printf.printf "car courant : %c, car suivant : %c . \n" line.[k] line.[k+1];
               match line.[k] with
               | '+' -> Printf.printf "coucou c'est un + \n";
-                if k mod 2 = 1 then failwith "Fichier invalide : coin mal place."
+                if k mod 2 = 1 then failwith "Fichier invalide : coin mal place. (from_file)"
                 else loop_char (k+1)
 
               | '|' -> Printf.printf "coucou c'est un | \n";
-                if k mod 2 = 1 then failwith "Fichier invalide : mur vertical mal place."
+                if k mod 2 = 1 then failwith "Fichier invalide : mur vertical mal place. (from_file)"
                 else if k = 0 then begin
                   let c = add_wall g (i, 0) "g" in
                   Array.set a 0 c;
@@ -284,7 +285,7 @@ let from_file f =
                 end
 
               | '-' -> Printf.printf "coucou c'est un - \n";
-                if k mod 2 = 0 then failwith "Fichier invalide : mur horizontal mal place."
+                if k mod 2 = 0 then failwith "Fichier invalide : mur horizontal mal place. (from_file)"
                 else if i = nb_line then begin
                   let c = add_wall g (i-1, (k+1)/2) "b" in
                   Array.set g.(i-1) ((k+1)/2) c;
@@ -311,7 +312,7 @@ let from_file f =
                 Array.set a ((k+1)/2) c;
                 loop_char (k+1)
 
-              | _ -> failwith "Fichier invalide : caractere inconnu." 
+              | _ -> failwith "Fichier invalide : caractere inconnu. (from_file)" 
       (* Fonction fichier invalide : une bordure tout autour. Verif longueur 1ere ligne. *)
             end (* Fin de if k < len_line1 *)
 
@@ -344,57 +345,66 @@ let dump_file in_c =
 let print g =
   let n = Array.length g in
   let m = Array.length g.(0) in
-
+  Printf.printf "Il y a %d lignes, %d colonnes\n" n m;
   let rec loop_line i =
     let rec loop_col j k =
 
       if k = 1 then begin
         if j = 0 then begin
-          Printf.printf "+";
           match g.(i).(j).walls.(0) with
-          | true -> Printf.printf "-+"
-          | false -> Printf.printf " +";
-          loop_col (j+1) 1
+          | true -> Printf.printf "+-+";
+                    loop_col (j+1) 1
+          | false -> Printf.printf "+ +";
+                     loop_col (j+1) 1
         end
         else if j = m-1 then begin
           match g.(i).(j).walls.(0) with
-          | true -> Printf.printf "-+"
+          | true -> Printf.printf "-+";
+                    Printf.printf "\n";
+                    loop_col 0 2
           | false -> Printf.printf " +";
-          Printf.printf "\n";
-          loop_col 0 2
+                     Printf.printf "\n";
+                     loop_col 0 2
         end
         else begin
           match g.(i).(j).walls.(0) with
-            | true -> Printf.printf "-+"
+            | true -> Printf.printf "-+";
+                      loop_col (j+1) 1
             | false -> Printf.printf " +";
-            loop_col (j+1) 1
+                       loop_col (j+1) 1
         end
       end (* Fin du if k = 1 *)
 
       else if k = 2 then begin
-        if j = m-1 then begin
-          Printf.printf "|\n";
-          if i = n-1 then loop_col 0 3
-          else loop_col 0 1
-        end
-        else begin
+        if j = m-1 && i = n-1 then loop_col 0 3
+        else if j = m-1 then begin
           match g.(i).(j).chara with
           | "E" -> Printf.printf "E"
           | "S" -> Printf.printf "S"
           | " " | "V" | _ -> Printf.printf " ";
           match g.(i).(j).walls.(3) with
-          | true -> Printf.printf "|"
+          | true -> Printf.printf "|\n";
+          | false -> Printf.printf " \n";
+        end
+        else if j < m-1 then begin
+          if j = 0 then Printf.printf "|";
+          match g.(i).(j).chara with
+          | "E" -> Printf.printf "E"
+          | "S" -> Printf.printf "S"
+          | " " | "V" | _ -> Printf.printf " ";
+          match g.(i).(j).walls.(3) with
+          | true -> Printf.printf "|";
+                    loop_col (j+1) 2
           | false -> Printf.printf " ";
-          loop_col (j+1) 2
+                     loop_col (j+1) 2
         end
       end (* Fin du else if k = 2 *)
 
       else if k = 3 then begin
         if j = 0 then begin
-          Printf.printf "+";
           match g.(i).(j).walls.(2) with
-          | true -> Printf.printf "-+"
-          | false -> Printf.printf " +";
+          | true -> Printf.printf "+-+"
+          | false -> Printf.printf "+ +";
           loop_col (j+1) 3
         end
         else if j = n-1 then begin
@@ -412,6 +422,6 @@ let print g =
       end (* Fin du else if k = 3 *)
     
     in loop_col 0 1;
-    loop_line (i+1)
+    if i < n-1 then loop_line (i+1)
   in loop_line 0
 ;;
