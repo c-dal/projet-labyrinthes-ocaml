@@ -40,4 +40,9 @@ match Array.to_list Sys.argv with
 | [ _; "solve"; fichier ] -> if not (Sys.file_exists fichier) then Printf.printf "Le fichier '%s' n'existe pas. \n" fichier
                              else solve fichier
 | [ _; "random"; n; m ] -> random_generation n m
+| [ _; "test"; fichier] -> if not (Sys.file_exists fichier) then Printf.printf "Le fichier '%s' n'existe pas. \n" fichier
+                           else begin
+                            let laby = from_file fichier in
+                            print laby
+                           end
 | _ -> failwith "Ligne de commande invalide : essayez avec --help."
