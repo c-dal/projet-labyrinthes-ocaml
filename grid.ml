@@ -55,7 +55,7 @@ let add_wall g cd m =
 ;;
 
 let del_wall g cd m =
-  (* Les seuls valeurs possibles pour m sont 'h', 'd', 'b', 'g', ce qui permet d'identifier le mur à retirer. Si un autre caractère est pris en paramètre, aucun mur ne change *)
+  (* Les seuls valeurs possibles pour m sont 'h', 'd', 'b', 'g', ce qui permet d'identifier le mur à retirer. Si un autre caractère est pris en paramètre, aucun mur ne change. *)
   let i, j = cd in
   let c = g.(i).(j) in
   let c1, c2 = c.coord in
@@ -81,65 +81,78 @@ let del_wall g cd m =
 
 let is_End g cd =
   let i, j = cd in
-  let c = g.(i).(j) in
-  let c1, c2 = c.coord in
-  if c1 != i || c2 != j || i < 0 || j < 0 then failwith "Coordonnees invalides (is_End).";
-  g.(i).(j).chara = "E"
+  let c1, c2 = g.(i).(j).coord in
+  if c1 != i || c2 != j || i < 0 || j < 0 then failwith "Coordonnees invalides (is_End)."
+  else g.(i).(j).chara = "E"
 ;;
 
 let find_Start g =
   let n = Array.length g in
   let m = Array.length g.(0) in
-
-  (* A CHANGER *)
-  (n, m)
-
+  let s = Array.make 2 (-1) in
   let rec loop_line i =
     let rec loop_col j =
-      if j = m && i = n then failwith "Labyrinthe invalide : pas de start (find_Start)."
-      else begin
-        if g.(i).(j).chara = "S" then (i, j)
+      if j < m then begin
+        if g.(i).(j).chara = "S" then begin
+          Array.set s 0 i;
+          Array.set s 1 j 
+        end
         else loop_col (j+1)
       end
-    in loop_col 0
+    in loop_col 0;
     if i < n then loop_line (i+1)
-  in loop_line 0
+  in loop_line 0;
+  (s.(0), s.(1))
 ;;
 
-(*penser à vérifier les coordonnées et que les +-1 sont possibles*)
 let caseH g cd =
-  (* (i-1, j) *)
-  Printf.printf "son voisin du haut\n"
+  let i, j = cd in
+  let c1, c2 = g.(i).(j).coord in
+  if c1 != i || c2 != j || i < 0 || j < 0 then failwith "Coordonnees invalides (caseH).";
+  if i = 0 then (-1, -1)
+  else (i-1, j)
 ;;
 
 let caseD g cd =
-  (* (i, j+1) *)
-  Printf.printf "son voisin de droite\n"
+  let i, j = cd in
+  let c1, c2 = g.(i).(j).coord in
+  if c1 != i || c2 != j || i < 0 || j < 0 then failwith "Coordonnees invalides (caseD).";
+  if j = Array.length g.(0) then (-1, -1)
+  else (i, j+1)
 ;;
 
 let caseB g cd =
-  (* (i+1, j) *)
-  Printf.printf "son voisin du bas\n"
+  let i, j = cd in
+  let c1, c2 = g.(i).(j).coord in
+  if c1 != i || c2 != j || i < 0 || j < 0 then failwith "Coordonnees invalides (caseB).";
+  if i = Array.length g then (-1, -1)
+  else (i+1, j)
 ;;
 
 let caseG g cd =
-  (* (i, j-1) *)
-  Printf.printf "son voisin de gauche\n"
+  let i, j = cd in
+  let c1, c2 = g.(i).(j).coord in
+  if c1 != i || c2 != j || i < 0 || j < 0 then failwith "Coordonnees invalides (caseG).";
+  if j = 0 then (-1, -1)
+  else (i, j-1)
 ;;
 
-let neighbours g cd =
-  (* array des 4 fonctions précédentes *)
-  (* si un voisin n'existe pas ses coordonnées dans le tableau seront (-1, -1) 
-     -> penser à vérifier ça quand on utilisera la fonction !!! *)
-  Printf.printf "tous ses voisins\n"
+let neighbours g cd = 
+  (* Renvoie un array de la forme [H, B, G, D]. *)
+  let n = Array.make 4 (-1, -1) in
+  Array.set n 0 (caseH g cd);
+  Array.set n 1 (caseD g cd);
+  Array.set n 2 (caseB g cd);
+  Array.set n 3 (caseG g cd);
+  n
 ;;
 
 let visited g cd =
   let i, j = cd in
   let c = g.(i).(j) in
   let c1, c2 = c.coord in
-  if c1 != i || c2 != j || i < 0 || j < 0 then failwith "Coordonnees invalides (is_End).";
-  g.(i).(j).chara = "V"
+  if c1 != i || c2 != j || i < 0 || j < 0 then failwith "Coordonnees invalides (is_End)."
+  else g.(i).(j).chara = "V"
 ;;
 
 let init_grid n m =
@@ -155,7 +168,7 @@ let init_grid n m =
       in loop_col 0
     end
   in loop_line 0;
-  (*creer une fonction de test a appeler. si tout va bien on renvoie g, sinon une erreur*)
+  (*!!!!!!!!! creer une fonction de test a appeler. si tout va bien on renvoie g, sinon une erreur !!!!!!!!*)
   g
 ;;
 
@@ -182,7 +195,7 @@ let from_file f =
   let line1 = input_line in_c in 
   (* Nombre de caractères dans une ligne *)
   let len_line1 = String.length line1 in 
-  (* Nombre de lignes dans le fichier (On retire 1 car il y a la derniere ligne vide dans tous les fichiers )*)
+  (* Nombre de lignes dans le fichier (on retire 1 car il y a une dernière ligne vide dans tous les fichiers). *)
   let nb_line = ((Int64.to_int nb_char)/len_line1)-1 in 
   let g = init_grid ((nb_line-1)/2) ((len_line1-1)/2) in
   Printf.printf "Il y a %d lignes, %d caracteres dans la 1ere ligne \n" nb_line len_line1;
@@ -195,11 +208,11 @@ let from_file f =
       let rec loop1 k =
         if k < len_line1 then begin
           match line1.[k] with
-          | e -> (* c'est la première ligne du fichier, donc elle n'est valide que si les caractères sont + ou - exclusivement.
+          | e -> (* C'est la première ligne du fichier, elle n'est valide que si les caractères sont + ou - exclusivement.
                     On vérifie donc en fonction de la parité de k si c'est le bon caractère, sinon le fichier est invalide. *)
                 (* On enregistre la ligne i de la grille g pour pouvoir la modifier et la réinsérer dans g à la fin. *)
                 if (k mod 2 = 0 && e != '+') || (k mod 2 = 1 && e != '-') then 
-                  failwith "Fichier invalide : bordure du haut mal dessinée."
+                  failwith "Fichier invalide : bordure du haut mal dessinee."
                 else if k mod 2 = 1 then begin
                   let c = add_wall g (0, ((k+1)/2)) "h" in
                   Array.set a 0 c;
