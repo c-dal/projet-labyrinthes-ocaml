@@ -31,8 +31,6 @@ let set_char g cd ch =
 ;;
 
 let add_wall g cd w =
-  let n = Array.length g in
-  let m = Array.length g.(0) in
   let i, j = cd in
   if i < 0 || j < 0 then failwith "Coordonnees invalides (add_wall)."
   else begin
@@ -151,6 +149,23 @@ let neighbours g cd =
   Array.set n 2 (caseB g cd);
   Array.set n 3 (caseG g cd);
   n
+;;
+
+let cases_possibles g cd =
+  let i, j = cd in
+  let c1, c2 = g.(i).(j).coord in
+  if c1 != i || c2 != j || i < 0 || j < 0 then failwith "Coordonnees invalides (cases_possibles).";
+  let p = Array.make 4 (-1, -1) in
+  let n = neighbours g cd in
+  if n.(0) != (-1, -1) then
+    if g.(i).(j).walls.(0) = false then Array.set p 0 ((fst n.(0))-1, snd n.(0));
+  if n.(1) != (-1, -1) then 
+    if g.(i).(j).walls.(1) = false then Array.set p 1 ((fst n.(0)), snd n.(0)+1);
+  if n.(2) != (-1, -1) then
+    if g.(i).(j).walls.(2) = false then Array.set p 2 ((fst n.(0))+1, snd n.(0));
+  if n.(3) != (-1, -1) then 
+    if g.(i).(j).walls.(3) = false then Array.set p 3 ((fst n.(0)), snd n.(0)-1);
+  p
 ;;
 
 let visited g cd =
@@ -429,4 +444,39 @@ let print g =
     in loop_col 0 1;
     if i < n-1 then loop_line (i+1)
   in loop_line 0
+;;
+
+let solve_laby g =
+  let s = find_Start g in
+  let case_s = set_char g s "N" in
+  Array.set g.(fst s) (snd s) case_s;
+  let e = Array.make 2 (-1) in
+
+  let rec loop_chemin i j =
+    if g.(i).(j).chara = "E" then begin
+      Array.set e 0 i;
+      Array.set e 1 j;
+    end
+
+    (* else if g.(i).(j).chara = "V" then *)
+
+    else if not(visited g (i, j)) then begin
+      let case_courante = set_char g s "V" in
+      Array.set g.(i) (j) case_courante;
+      let p = cases_possibles g (i, j) in
+      let rec loop_cases_possibles c =
+        if c < 4 then begin
+          if p.(c) = (-1, -1) then loop_cases_possibles (c+1)
+          else begin
+            loop_chemin (fst p.(c)) (snd p.(c));
+            loop_cases_possibles (c+1)
+          end
+        end
+      in loop_cases_possibles 0
+    end
+  
+  in loop_chemin (fst s) (snd s);
+  
+  if e.(0) = -1 && e.(1) = -1 then failwith "Labyrinthe invalide : pas de end (solve_laby)."
+  else (e.(0), e.(1))
 ;;

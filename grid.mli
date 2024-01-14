@@ -1,4 +1,4 @@
-(* Grille est un tableau de tableau de cases, contient au moins une case. 
+(* Grille est un tableau de tableau de cases, contient au moins une case.
    Case contient 
      - une coordonnee du tableau dans laquelle elle est situee (ligne, colonne)
      - une chaine de caractères "S" pour Start, "E" pour End, "N" pour Vide (Not visited), "V" pour Visited
@@ -42,7 +42,10 @@ val caseG : grid -> (int*int) -> (int*int)
 (** [caseG] renvoie les coordonnées du voisin de gauche de la case de coordonnées [cd] *)
 
 val neighbours : grid -> (int*int) -> (int*int) array
-(** [neighbours] renvoie un tableau des coordonnées du voisin du haut de la case de coordonnées [cd] *)
+(** [neighbours] renvoie un tableau des coordonnées des voisins de la case de coordonnées [cd] *)
+
+val cases_possibles : grid -> (int*int) -> (int*int) array
+(** [cases_possibles] renvoie un tableau des coordonnées des cases accessibles à la case de coordonnées [cd], c'est-à-dire sans mur entre *)
 
 val visited : grid -> (int*int) -> bool
 (** [visited] renvoie true si la case de coordonnées [cd] dans la grille [g] a déjà été visitée, false sinon *)
@@ -55,3 +58,6 @@ val from_file : string -> grid
 
 val print : grid -> unit
 (** [print g] affiche la grille [g] sur la sortie standard *)
+
+val solve_laby : grid -> (int*int)
+(** [solve_laby] renvoie les coordonnées de la case end de la grille g ou lève une exception s'il n'y en a pas *)
