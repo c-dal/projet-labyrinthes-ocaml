@@ -30,27 +30,32 @@ let set_char g cd ch =
   end
 ;;
 
-let add_wall g cd m =
+let add_wall g cd w =
+  let n = Array.length g in
+  let m = Array.length g.(0) in
   let i, j = cd in
-  let c = g.(i).(j) in
-  let c1, c2 = c.coord in
-  if c1 != i || c2 != j || i < 0 || j < 0 then failwith "Coordonnees invalides (add_wall)."
+  if i < 0 || j < 0 then failwith "Coordonnees invalides (add_wall)."
   else begin
-    match m with
-      | "h" -> 
-        Array.set c.walls 0 true;       
-        c
-      | "d" -> 
-        Array.set c.walls 1 true;  
-        c
-      | "b" -> 
-        Array.set c.walls 2 true; 
-        c
-      | "g" -> 
-        Array.set c.walls 3 true; 
-        c
-      | "" -> c
-      | _ -> c
+    let c = g.(i).(j) in
+    let c1, c2 = c.coord in
+    if c1 != i || c2 != j then failwith "Coordonnees invalides (add_wall)."
+    else begin
+      match w with
+        | "h" -> 
+          Array.set c.walls 0 true;       
+          c
+        | "d" -> 
+          Array.set c.walls 1 true;  
+          c
+        | "b" -> 
+          Array.set c.walls 2 true; 
+          c
+        | "g" -> 
+          Array.set c.walls 3 true; 
+          c
+        | "" -> c
+        | _ -> c
+    end
   end
 ;;
 
@@ -198,29 +203,45 @@ let from_file f =
   let len_line1 = String.length line1 in 
   (* Nombre de lignes dans le fichier (on retire 1 car il y a une dernière ligne vide dans tous les fichiers). *)
   let nb_line = ((Int64.to_int nb_char)/len_line1)-1 in 
+
+  Printf.printf "Il y a %d lignes dans le fichier, %d caracteres dans la 1ere ligne \n" nb_line len_line1;
+  Printf.printf "Il y a %d cases : %d lignes et %d colonnes\n" (((nb_line-1)/2)*((len_line1-1)/2)) ((nb_line-1)/2) ((len_line1-1)/2);
+
+  Printf.printf "Creation de la grille.\n";
   let g = init_grid ((nb_line-1)/2) ((len_line1-1)/2) in
-  Printf.printf "Il y a %d lignes, %d caracteres dans la 1ere ligne \n" nb_line len_line1;
 
   (* Récursion sur les lignes du fichier (in_c), i est incrémenté dans l'appel récursif. *)
+  Printf.printf "Recursion sur les lignes du fichier.\n";
   let rec loop_line in_c i =
     if i = 0 then begin
-      Printf.printf "i = 0";
+      Printf.printf "ligne1 = %s \n" line1;
       let a = g.(0) in
+      Printf.printf "a cree\n";
       let rec loop1 k =
+        Printf.printf "k = %d\n" k;
         if k < len_line1 then begin
+          Printf.printf "line1.[k] = %c\n" line1.[k];
           match line1.[k] with
-          | e -> (* C'est la première ligne du fichier, elle n'est valide que si les caractères sont + ou - exclusivement.
-                    On vérifie donc en fonction de la parité de k si c'est le bon caractère, sinon le fichier est invalide. *)
-                (* On enregistre la ligne i de la grille g pour pouvoir la modifier et la réinsérer dans g à la fin. *)
+          | e -> (* C'est la première ligne du fichier, elle n'est valide
+                    que si les caractères sont + ou - exclusivement.
+                    On vérifie donc en fonction de la parité de k si c'est
+                    le bon caractère, sinon le fichier est invalide. *)
+                 (* On enregistre la ligne i de la grille g pour pouvoir la
+                    modifier et la réinsérer dans g à la fin. *)
+                    
                 if (k mod 2 = 0 && e != '+') || (k mod 2 = 1 && e != '-') then 
                   failwith "Fichier invalide : bordure du haut mal dessinee."
                 else if k mod 2 = 1 then begin
-                  let c = add_wall g (0, ((k+1)/2)) "h" in
-                  Array.set a 0 c;
+                  Printf.printf "avant add_wall : ((k+1)/2) = %d \n" ((k+1)/2);
+                  let c = add_wall g (i, k/2) "h" in
+                  Printf.printf "le mur a ete ajoute\n";
+                  Array.set g.(i) (k/2) c;
+                  Printf.printf "a a ete modifie\n";
                   loop1 (k+1)
                 end
                 else loop1 (k+1) 
         end
+        else Array.set g 0 a
       in loop1 0 
     end (* Fin du if i = 0 *)
     else if i < nb_line then begin

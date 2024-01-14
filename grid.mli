@@ -18,7 +18,7 @@ val set_char : grid -> (int*int) -> string -> case
 (** [set_char] renvoie la case de coordonnées [cd] dans la grille [g] avec son champ char mis à [ch]. Les seuls valeurs possibles pour [ch] sont 'S', 'E', 'N', 'V', sinon rien ne change. [cd] doivent être des indices valides de la grille [g] *)
 
 val add_wall : grid -> (int*int) -> string -> case
-(** [add_wall] renvoie la case de coordonnées [cd] dans la grille [g] avec son mur [m] mis à true. Les seuls valeurs possibles pour [m] sont 'h', 'd', 'b', 'g', sinon aucun mur ne change. [cd] doivent être des indices valides de la grille [g] *)
+(** [add_wall] renvoie la case de coordonnées [cd] dans la grille [g] avec son mur [w] mis à true. Les seuls valeurs possibles pour [m] sont 'h', 'd', 'b', 'g', sinon aucun mur ne change. [cd] doivent être des indices valides de la grille [g] *)
 
 val del_wall : grid -> (int*int) -> string -> case
 (** [del_wall] renvoie la case de coordonnées [cd] dans la grille [g] avec son mur [m] mis à false. Les seuls valeurs possibles pour [m] sont 'h', 'd', 'b', 'g', sinon aucun mur ne change. [cd] doivent être des indices valides de la grille [g] *)
