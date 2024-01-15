@@ -8,6 +8,7 @@ let display_help_message () =
   Printf.printf "./maze.exe solve fichier : fichier est de format .laby. \nRésout le labyrinthe contenu dans le fichier. \n\n";
   (*Génération aléatoire d'un labyrinthe*)
   Printf.printf "./maze.exe random n m : n est la hauteur et m la largeur du labyrinthe. \nGénère un labyrinthe aléatoire avec les propriétés demandées. \n\n"
+;;
 
 let dump_file in_c =
   let rec loop in_c =
@@ -21,31 +22,38 @@ let dump_file in_c =
         Printf.printf "\n";
         close_in in_c
   in loop in_c 
+;;
 
 let read_and_print fichier =
   Printf.printf "Affichage du labyrinthe :\n";
   dump_file (open_in fichier)
+;;
 
 let solve fichier =
   Printf.printf "Résolution à faire !\n"
+;;
 
 let random_generation n m =
   Printf.printf "Génération aléatoire à faire !\n"
 ;;
 
+let test fichier =
+  (* Tester si l'affichage read_and_print fichier est bien le même que dans le fichier *)
+  (* Tester si l'affichage ([print]) d'une structure grid est bien le même que le fichier qu'on a converti en labyrinthe ([from_file]) *)
+  Printf.printf "On convertit le fichier en labyrinthe.\n";
+  let laby = from_file fichier in
+  Printf.printf "On affiche le labyrinthe : \n";
+  print laby;
+  Printf.printf "\n";
+;;
+
 match Array.to_list Sys.argv with
-  [ _; "--help" ] -> display_help_message ()
+| [ _; "--help" ] -> display_help_message ()
 | [ _; "print"; fichier ] -> if not (Sys.file_exists fichier) then Printf.printf "Le fichier '%s' n'existe pas. \n" fichier
                              else read_and_print fichier
 | [ _; "solve"; fichier ] -> if not (Sys.file_exists fichier) then Printf.printf "Le fichier '%s' n'existe pas. \n" fichier
                              else solve fichier
 | [ _; "random"; n; m ] -> random_generation n m
 | [ _; "test"; fichier] -> if not (Sys.file_exists fichier) then Printf.printf "Le fichier '%s' n'existe pas. \n" fichier
-                           else begin
-                            Printf.printf "On convertit le fichier en labyrinthe.\n";
-                            let laby = from_file fichier in
-                            Printf.printf "On affiche le labyrinthe : \n";
-                            print laby;
-                            Printf.printf "\n";
-                           end
+                           else test fichier
 | _ -> failwith "Ligne de commande invalide : essayez avec --help."
