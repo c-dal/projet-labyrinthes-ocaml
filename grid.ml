@@ -32,10 +32,11 @@ let set_char g cd ch =
 
 let add_wall g cd w =
   let i, j = cd in
-  if i < 0 || j < 0 then failwith "Coordonnees invalides (add_wall)."
+  if i < 0 || j < 0 then failwith "Coordonnees negatives invalides (add_wall)."
   else begin
     let c = g.(i).(j) in
     let c1, c2 = c.coord in
+    Printf.printf "cd = (%d, %d) != (%d, %d)\n" i j c1 c2;
     if c1 != i || c2 != j then failwith "Coordonnees invalides (add_wall)."
     else begin
       match w with
@@ -186,7 +187,8 @@ let init_grid n m =
           g.(i).(j) <- set_case g (i, j);
           loop_col (j+1)
         end
-      in loop_col 0
+      in loop_col 0;
+      loop_line (i+1)
     end
   in loop_line 0;
   (*!!!!!!!!! creer une fonction de test a appeler. si tout va bien on renvoie g, sinon une erreur !!!!!!!!*)
@@ -232,7 +234,7 @@ let from_file f =
     (* Si c'est la première ligne du fichier : cas particulier, toute la bordue doit être pleine, 
        donc on doit alterner les '+' et les '-'. *)
     if i = 0 then begin
-      Printf.printf "ligne0 = %s \n" line0;
+      Printf.printf "ligne%d = %s \n" i line0;
       let a = g.(0) in
       Printf.printf "a cree\n";
       let rec loop1 k =
@@ -244,8 +246,6 @@ let from_file f =
                     que si les caractères sont + ou - exclusivement.
                     On vérifie donc en fonction de la parité de k si c'est
                     le bon caractère, sinon le fichier est invalide. *)
-                 (* On enregistre la ligne i de la grille g pour pouvoir la
-                    modifier et la réinsérer dans g à la fin. *)
 
                 if (k mod 2 = 0 && e != '+') || (k mod 2 = 1 && e != '-') then 
                   failwith "Fichier invalide : bordure du haut mal dessinee. (from_file)"
@@ -263,10 +263,46 @@ let from_file f =
       in loop1 0 
     end (* Fin du if i = 0 *)
 
-    (* Sinon, on met la ligne courante dans line et on parcourt chaque caractère de la ligne du fichier *)
-    else if i < nb_line then begin
+    else if i = nb_line-1 then begin
+      let line = input_line in_c in
+      Printf.printf "ligne%d = %s \n" i line;
+      Printf.printf "(nb_line-2)/2 = %d \n" ((nb_line-2)/2);
+      let ind = (nb_line-2)/2 in
+      let a = g.(ind) in
+      Printf.printf "a cree\n";
+      let rec loop1 k =
+        Printf.printf "k = %d\n" k;
+        if k < len_line0-1 then begin
+          Printf.printf "line.[k] = %c\n" line.[k];
+          match line.[k] with
+          | e -> (* C'est la première ligne du fichier, elle n'est valide
+                    que si les caractères sont + ou - exclusivement.
+                    On vérifie donc en fonction de la parité de k si c'est
+                    le bon caractère, sinon le fichier est invalide. *)
+
+                if (k mod 2 = 0 && e != '+') || (k mod 2 = 1 && e != '-') then 
+                  failwith "Fichier invalide : bordure du haut mal dessinee. (from_file)"
+                else if k mod 2 = 1 then begin
+                  Printf.printf "avant add_wall : (ind) = %d, ((k-1)/2) = %d \n" (ind) ((k-1)/2);
+                  let c = add_wall g (ind, (k-1)/2) "h" in
+                  Printf.printf "le mur a ete ajoute\n";
+                  Array.set g.(ind) ((k-1)/2) c;
+                  Printf.printf "a a ete modifie\n";
+                  loop1 (k+1)
+                end
+                else loop1 (k+1) 
+        end 
+      else if k = len_line0-1 then begin
+        loop1 (k+1)
+      end
+      in loop1 0
+    end (* Fin du else if i = nb_line-1 *)
+
+    (* On met la ligne courante dans line et on parcourt chaque caractère de la ligne du fichier *)
+    else if i < nb_line-1 then begin
       let line = input_line in_c in
       Printf.printf "i = %d \nligne %d : %s \n" i i line;
+
       match line with
       | e -> 
         if String.length line != len_line0 then failwith "Fichier invalide : lignes de longueurs differentes. (from_file)"
@@ -278,6 +314,7 @@ let from_file f =
           (* Récursion sur les caractères de la ligne du fichier repérsentée par line. On accède à chaque caractère avec l'indice k. *)
           let rec loop_char k =
             Printf.printf "i = %d, k = %d\n" i k;
+            Printf.printf "i = %d \nligne %d : %s \n" i i line;
 
             if k < len_line0-1 then begin
               let car = line.[k] in
@@ -345,16 +382,13 @@ let from_file f =
                 | _ -> failwith "Fichier invalide : caractere inconnu. (from_file)" 
       (* Fonction fichier invalide : une bordure tout autour. Verif longueur 1ere ligne. *)
               end (* Fin du else (if k = 0) *)
-            end (* Fin de if k < len_line0-1 *)
-            else if k = len_line0-1 then begin
-
-            end
+            end (* Fin de k < len_line0-1 *)
 
           in loop_char 0;
           Array.set g indice_l a; (* On réinsère la ligne i dans g. *)
           loop_line in_c (i+1)
         end (* Fin du else (if String.length line != len_line1) *)
-    end
+    end (* Fin du else if i < nb_line-1 *)
     else close_in in_c;
     loop_line in_c (i+1)
 

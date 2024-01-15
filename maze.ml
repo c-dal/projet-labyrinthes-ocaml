@@ -42,9 +42,11 @@ let test fichier =
   (* Tester si l'affichage ([print]) d'une structure grid est bien le même que le fichier qu'on a converti en labyrinthe ([from_file]) *)
   Printf.printf "On convertit le fichier en labyrinthe.\n";
   let laby = from_file fichier in
+  Printf.printf "Fichier convertit !\n";
+  (*
   Printf.printf "On affiche le labyrinthe : \n";
   print laby;
-  Printf.printf "\n";
+  Printf.printf "\n";*)
 ;;
 
 match Array.to_list Sys.argv with
