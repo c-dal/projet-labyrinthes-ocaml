@@ -277,18 +277,21 @@ let from_file f =
           
           (* Récursion sur les caractères de la ligne du fichier repérsentée par line. On accède à chaque caractère avec l'indice k. *)
           let rec loop_char k =
-            Printf.printf "k = %d\n" k;
+            Printf.printf "i = %d, k = %d\n" i k;
 
-            if k < len_line0 then begin
+            if k < len_line0-1 then begin
               let car = line.[k] in
               if k = 0 then begin
+                Printf.printf "coucou, k=0\n";
                 if (i mod 2 = 0 && car != '+') || (i mod 2 = 1 && car != '|') then
                   failwith "Fichier invalide : bordure de gauche mal dessinee. (from_file)"
                 else begin
-                  if i mod 2 = 1 begin
+                  if i mod 2 = 1 then begin
+                    Printf.printf "indice_l = %d \n" indice_l ;
+                    (* add_wall renvoie coordonnées invalides, à vérifier *)
                     let c = add_wall g (indice_l, 0) "g" in
-                    Array.set g.(indice_l) (0) c;
-                    loop1 (k+1)
+                    Array.set g.(indice_l) 0 c;
+                    loop_char (k+1)
                   end
                 end
               end (* Fin du if k = 0 *)
@@ -303,11 +306,6 @@ let from_file f =
 
                 | '|' -> Printf.printf "coucou c'est un | \n";
                   if k mod 2 = 1 then failwith "Fichier invalide : mur vertical mal place. (from_file)"
-                  else if k = len_line0-1 then begin
-                    let c = add_wall g (indice_l, indice_c) "d" in
-                    Array.set a (indice_c) c;
-                    loop_char (k+1)
-                  end
                   else begin
                     let c_droite = add_wall g (indice_l, indice_c) "g" in
                     let c_gauche = add_wall g ((i-1)/2, indice_c-1) "d" in
@@ -320,12 +318,12 @@ let from_file f =
                   if k mod 2 = 0 then failwith "Fichier invalide : mur horizontal mal place. (from_file)"
                   else if i = nb_line-1 then begin
                     let c = add_wall g (indice_l-1, indice_c) "b" in
-                    Array.set g ((indice_l-1),(indice_c)) c;
+                    Array.set g.(indice_l-1) (indice_c) c;
                     loop_char (k+1)
                   end
                   else begin
                     let c = add_wall g (indice_l, indice_c) "h" in
-                    Array.set g (indice_l, indice_c) c;
+                    Array.set g.(indice_l) indice_c c;
                     loop_char (k+1)
                   end
 
@@ -348,6 +346,9 @@ let from_file f =
       (* Fonction fichier invalide : une bordure tout autour. Verif longueur 1ere ligne. *)
               end (* Fin du else (if k = 0) *)
             end (* Fin de if k < len_line0-1 *)
+            else if k = len_line0-1 then begin
+
+            end
 
           in loop_char 0;
           Array.set g indice_l a; (* On réinsère la ligne i dans g. *)
