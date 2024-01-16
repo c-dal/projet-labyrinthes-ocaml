@@ -34,7 +34,7 @@ let solve fichier =
 ;;
 
 let random_generation n m =
-  Printf.printf "Génération aléatoire à faire !\n"
+  generate_laby n m
 ;;
 
 let test fichier =
@@ -51,18 +51,18 @@ let test fichier =
   *)
 
 
-  let g1 = init_grid 6 6 in
+  let g1 = init_full_grid 6 6 in
   Printf.printf "On affiche une grille pleine : \n";
   print g1;
 
-  (*let g2 = generate_laby 3 3 in
+  let g2 = generate_laby 3 3 in
   Printf.printf "On affiche un laby aléa : \n";
   print g2;
 
   let g3 = from_file "test/maze_3x2.laby" in
   Printf.printf "On solve : \n";
   print g3;
-  Printf.printf "E is here : (%d, %d) \n" (fst (solve_laby g3)) (snd (solve_laby g3));*)
+  Printf.printf "E is here : (%d, %d) \n" (fst (solve_laby g3)) (snd (solve_laby g3));
 ;;
 
 match Array.to_list Sys.argv with
@@ -71,7 +71,7 @@ match Array.to_list Sys.argv with
                              else read_and_print fichier
 | [ _; "solve"; fichier ] -> if not (Sys.file_exists fichier) then Printf.printf "Le fichier '%s' n'existe pas. \n" fichier
                              else solve fichier
-| [ _; "random"; n; m ] -> random_generation n m (* verifier que n et m sont strictement positifs *)
+| [ _; "random"; n; m ] -> Printf.printf "random_generation" (*print (random_generation n m)*) (* pourquoi m et n sont des string ? *)
 | [ _; "test"; fichier] -> if not (Sys.file_exists fichier) then Printf.printf "Le fichier '%s' n'existe pas. \n" fichier
                            else test fichier
 | _ -> failwith "Ligne de commande invalide : essayez avec --help."

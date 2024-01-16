@@ -11,6 +11,12 @@ type case
 type grid
 (** Le type des grilles de labyrinthe, contient au moins une case *)
 
+val init_grid : int -> int -> grid
+(** [init_grid] crée une grille de [n>0] lignes et [m>0] colonnes dont toutes les cases sont vides et sans murs, et initialise les coordonnées selon les indices du tableau *)
+
+val init_full_grid : int -> int -> grid
+(** [init_full_grid] crée une grille de [n>0] lignes et [m>0] colonnes dont toutes les cases sont vides et ont 4 murs, et initialise les coordonnées selon les indices du tableau *)
+
 val set_case : grid -> (int*int) -> case
 (** [set_case] renvoie une case vide de coordonnées [i], [j] (qui doivent être des indices valides de la grille [g]) *)
 
@@ -49,12 +55,6 @@ val cases_possibles : grid -> (int*int) -> (int*int) array
 
 val visited : grid -> (int*int) -> bool
 (** [visited] renvoie true si la case de coordonnées [cd] dans la grille [g] a déjà été visitée, false sinon *)
-
-val init_grid : int -> int -> grid
-(** [init_grid] crée une grille de [n>0] lignes et [m>0] colonnes dont toutes les cases sont vides et sans murs, et initialise les coordonnées selon les indices du tableau *)
-
-val init_full_grid : int -> int -> grid
-(** [init_full_grid] crée une grille de [n>0] lignes et [m>0] colonnes dont toutes les cases sont vides et ont 4 murs, et initialise les coordonnées selon les indices du tableau *)
 
 val visited : grid -> (int*int) -> bool
 (** [visited] renvoie true si la case de coordonnées [cd] dans la grille [g] a déjà été visitée, false sinon *)

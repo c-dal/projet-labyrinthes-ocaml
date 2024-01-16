@@ -634,7 +634,7 @@ let generate_laby n m =
       if not(visited g (i, j)) then begin
         let case_courante = set_char g (i, j) "V" in
         Array.set g.(i) (j) case_courante;
-        let n = neighbours g (i, j) in
+        let nbs = neighbours g (i, j) in
         let ind_n = Array.make 4 1 in
         let rec loop_rand_neighbour ind =
           let r = Random.int 4 in
@@ -642,41 +642,41 @@ let generate_laby n m =
           else loop_rand_neighbour ind
         in
 
-        let rec loop_neighbours c =
-          if c < 4 then begin
-            if n.(c) = (-1, -1) then begin
-              Array.set ind_n c 0;
+        let rec loop_neighbours k =
+          if k < 4 then begin
+            if nbs.(k) = (-1, -1) then begin
+              Array.set ind_n k 0;
               loop_neighbours (loop_rand_neighbour ind_n)
             end
             else begin
-              match c with
+              match k with
               | 0 -> 
                 Array.set ind_n 0 0;
-                if g.(fst n.(c)).(snd n.(c)).walls.(0) = true then begin
+                if g.(fst nbs.(k)).(snd nbs.(k)).walls.(0) = true then begin
                   let del = del_wall g (i, j) "h" in
                   Array.set g.(i) j del;
-                  loop_create_laby (fst n.(c)) (snd n.(c))
+                  loop_create_laby (fst nbs.(k)) (snd nbs.(k))
                 end
               | 1 -> 
                 Array.set ind_n 1 0;
-                if g.(fst n.(c)).(snd n.(c)).walls.(1) = true then begin
+                if g.(fst nbs.(k)).(snd nbs.(k)).walls.(1) = true then begin
                   let del = del_wall g (i, j) "b" in
                   Array.set g.(i) j del;
-                  loop_create_laby (fst n.(c)) (snd n.(c))
+                  loop_create_laby (fst nbs.(k)) (snd nbs.(k))
                 end
               | 2 -> 
                 Array.set ind_n 2 0;
-                if g.(fst n.(c)).(snd n.(c)).walls.(2) = true then begin
+                if g.(fst nbs.(k)).(snd nbs.(k)).walls.(2) = true then begin
                   let del = del_wall g (i, j) "g" in
                   Array.set g.(i) j del;
-                  loop_create_laby (fst n.(c)) (snd n.(c))
+                  loop_create_laby (fst nbs.(k)) (snd nbs.(k))
                 end
               | 3 -> 
                 Array.set ind_n 3 0;
-                if g.(fst n.(c)).(snd n.(c)).walls.(3) = true then begin
+                if g.(fst nbs.(k)).(snd nbs.(k)).walls.(3) = true then begin
                   let del = del_wall g (i, j) "d" in
                   Array.set g.(i) j del;
-                  loop_create_laby (fst n.(c)) (snd n.(c))
+                  loop_create_laby (fst nbs.(k)) (snd nbs.(k))
                 end
               | _ -> loop_neighbours (loop_rand_neighbour ind_n);
             end
