@@ -429,11 +429,9 @@ let print g =
           end
           else if j = m-1 then begin
             match g.(i).(j).walls.(0) with
-            | true -> Printf.printf "-+";
-                      Printf.printf "\n";
+            | true -> Printf.printf "-+\n";
                       loop_col 0 2
-            | false -> Printf.printf " +";
-                      Printf.printf "\n";
+            | false -> Printf.printf " +\n";
                       loop_col 0 2
           end
           else if j < m-1 then begin
@@ -446,36 +444,44 @@ let print g =
         end (* Fin du if k = 1 *)
 
         else if k = 2 then begin
-          if j = m-1 && i = n-1 then loop_col 0 3
+          if j = m-1 && i = n-1 then begin
+            match (g.(i).(j).chara, g.(i).(j).walls.(3)) with
+            | ("E", true) -> Printf.printf "E|\n";
+                             loop_col 0 3
+            | ("E", false) -> Printf.printf "E \n";
+                             loop_col 0 3
+            | ("S", true) -> Printf.printf "S|\n";
+                             loop_col 0 3
+            | ("S", false) -> Printf.printf "S \n";
+                              loop_col 0 3
+            | (" ", true) | ("V", true) | ("N", true) -> Printf.printf " |\n";
+                                                         loop_col 0 3
+            | (" ", false) | ("V", false)  | ("N", false) | _ -> Printf.printf " \n";
+                                                                 loop_col 0 3
+          end
           else if j = m-1 then begin (*dernier caractère de la ligne i*)
             match (g.(i).(j).chara, g.(i).(j).walls.(3)) with
             | ("E", true) -> Printf.printf "E|\n";
             | ("E", false) -> Printf.printf "E \n";
             | ("S", true) -> Printf.printf "S|\n";
             | ("S", false) -> Printf.printf "S \n";
-            | (" ", true) | ("V", true) -> Printf.printf " |\n";
-            | (" ", false) | ("V", false) | _ -> Printf.printf " \n";
+            | (" ", true) | ("V", true) | ("N", true) -> Printf.printf " |\n";
+            | (" ", false) | ("V", false)  | ("N", false) | _ -> Printf.printf " \n";
           end
           else if j < m-1 then begin
             if j = 0 then Printf.printf "|";
-            match (g.(i).(j).chara, g.(i).(j).walls.(3)) with
-            | ("E", true) -> Printf.printf "E";
-                            Printf.printf "|";
+            match (g.(i).(j).chara, g.(i).(j).walls.(1)) with
+            | ("E", true) -> Printf.printf "E|";
                             loop_col (j+1) 2
-            | ("E", false) -> Printf.printf "E";
-                              Printf.printf " ";
+            | ("E", false) -> Printf.printf "E ";
                               loop_col (j+1) 2
-            | ("S", true) -> Printf.printf "S";
-                            Printf.printf "|";
+            | ("S", true) -> Printf.printf "S|";
                             loop_col (j+1) 2
-            | ("S", false) -> Printf.printf "S";
-                              Printf.printf " ";
+            | ("S", false) -> Printf.printf "S ";
                               loop_col (j+1) 2
-            | (" ", true) | ("V", true) -> Printf.printf " ";
-                                              Printf.printf "|";
+            | (" ", true) | ("V", true) | ("N", true) -> Printf.printf " |";
                                               loop_col (j+1) 2
-            | (" ", false) | ("V", false) | _ -> Printf.printf " ";
-                                                Printf.printf " ";
+            | (" ", false) | ("V", false) | ("N", false) | _ -> Printf.printf "  ";
                                                 loop_col (j+1) 2
           end
         end (* Fin du else if k = 2 *)
@@ -490,10 +496,8 @@ let print g =
           end
           else if j = m-1 then begin
             match g.(i).(j).walls.(2) with
-            | true -> Printf.printf "-+";
-                      Printf.printf "\n"
-            | false -> Printf.printf " +";
-                       Printf.printf "\n"
+            | true -> Printf.printf "-+\n" (* une boucle pour print la bordure du bas *)
+            | false -> Printf.printf " +\n" (* idem *)
           end
           else if j < m-1 then begin
             match g.(i).(j).walls.(2) with
@@ -506,7 +510,8 @@ let print g =
       
       in loop_col 0 1;
       loop_line (i+1)
-    end
+    end (* Fin du if i < n *)
+
   in loop_line 0
 ;;
 

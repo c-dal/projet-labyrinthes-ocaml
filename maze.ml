@@ -50,10 +50,10 @@ let test fichier =
   Printf.printf "\n";
   *)
 
-  let g = init_full_grid 3 2 in
-  Printf.printf "On affiche une grille vide : \n";
-  print g;
-  Printf.printf "\n youpi \n"
+
+  let g1 = init_full_grid 3 2 in
+  Printf.printf "On affiche une grille pleine : \n";
+  print g1;
 ;;
 
 match Array.to_list Sys.argv with
