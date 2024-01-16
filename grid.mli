@@ -53,6 +53,11 @@ val visited : grid -> (int*int) -> bool
 val init_grid : int -> int -> grid
 (** [init_grid] crée une grille de [n>0] lignes et [m>0] colonnes dont toutes les cases sont vides et sans murs, et initialise les coordonnées selon les indices du tableau *)
 
+val init_full_grid : int -> int -> grid
+(** [init_full_grid] crée une grille de [n>0] lignes et [m>0] colonnes dont toutes les cases sont vides et ont 4 murs, et initialise les coordonnées selon les indices du tableau *)
+
+val visited : grid -> (int*int) -> bool
+(** [visited] renvoie true si la case de coordonnées [cd] dans la grille [g] a déjà été visitée, false sinon *)
 val from_file : string -> grid
 (** [from_file c_in] lit les lignes se trouvant dans le descripteur de fichier [c_in] et construit une grille. Peut lever une exception si le fichier n’est pas au bon format *)
 
@@ -61,3 +66,6 @@ val print : grid -> unit
 
 val solve_laby : grid -> (int*int)
 (** [solve_laby] renvoie les coordonnées de la case end de la grille g ou lève une exception s'il n'y en a pas *)
+
+val generate_laby : int -> int -> grid
+(** [generate_laby] renvoie une grille de [n>0] lignes et [m>0] colonnes générée aléatoirement et ayant les propriétés d'un labyrinthe *)

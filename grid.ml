@@ -195,6 +195,22 @@ let init_grid n m =
   g
 ;;
 
+let init_full_grid n m =
+  let w = Array.make 4 true in
+  let g = Array.make_matrix n m {coord = (-1, -1); chara = "N"; walls = w} in
+  let rec loop_line i = 
+    if i < n then begin
+      let rec loop_col j =
+        if j < m then begin
+          g.(i).(j) <- set_case g (i, j);
+          loop_col (j+1)
+        end
+      in loop_col 0
+    end
+  in loop_line 0;
+g
+;;
+
 let from_file f =
   (* Idée générale :
   On parcours chaque ligne du fichier. 
@@ -503,6 +519,7 @@ let solve_laby g =
   let e = Array.make 2 (-1) in
 
   let rec loop_chemin i j =
+
     if g.(i).(j).chara = "E" then begin
       Array.set e 0 i;
       Array.set e 1 j;
@@ -511,9 +528,10 @@ let solve_laby g =
     (* else if g.(i).(j).chara = "V" then *)
 
     else if not(visited g (i, j)) then begin
-      let case_courante = set_char g s "V" in
+      let case_courante = set_char g (i, j) "V" in
       Array.set g.(i) (j) case_courante;
       let p = cases_possibles g (i, j) in
+
       let rec loop_cases_possibles c =
         if c < 4 then begin
           if p.(c) = (-1, -1) then loop_cases_possibles (c+1)
@@ -523,10 +541,70 @@ let solve_laby g =
           end
         end
       in loop_cases_possibles 0
+
     end
   
   in loop_chemin (fst s) (snd s);
   
   if e.(0) = -1 && e.(1) = -1 then failwith "Labyrinthe invalide : pas de end (solve_laby)."
   else (e.(0), e.(1))
+;;
+
+let generate_laby n m =
+  let g = init_full_grid n m in
+
+  let rec loop_create_laby i j =
+    if i > 0 && i < n && j > 0 && j < m then begin
+
+      if not(visited g (i, j)) then begin
+        let case_courante = set_char g (i, j) "V" in
+        Array.set g.(i) (j) case_courante;
+        let n = neighbours g (i, j) in
+
+        let rec loop_neighbours c =
+          if c < 4 then begin
+            if n.(c) = (-1, -1) then loop_neighbours (Random.int 4)
+            else begin
+              match c with
+              | 0 -> 
+                if g.(fst n.(c)).(snd n.(c)).walls.(0) = true then begin
+                  let del = del_wall g (i, j) "h" in
+                  Array.set g.(i) j del
+                end
+              | 1 -> 
+                if g.(fst n.(c)).(snd n.(c)).walls.(1) = true then begin
+                  let del = del_wall g (i, j) "b" in
+                  Array.set g.(i) j del
+                end
+              | 2 -> 
+                if g.(fst n.(c)).(snd n.(c)).walls.(2) = true then begin
+                  let del = del_wall g (i, j) "g" in
+                  Array.set g.(i) j del
+                end
+              | 3 -> 
+                if g.(fst n.(c)).(snd n.(c)).walls.(3) = true then begin
+                  let del = del_wall g (i, j) "d" in
+                  Array.set g.(i) j del
+                end
+              | _ -> loop_neighbours (Random.int 4);
+              loop_create_laby (fst n.(c)) (snd n.(c))
+            end
+          end
+        in loop_neighbours (Random.int 4)
+
+      end
+    
+    end
+  in loop_create_laby 0 0;
+
+  let n_randS = Random.int n in
+  let m_randS = Random.int m in
+  let case_start = set_char g (n_randS, m_randS) "S" in
+  Array.set g.(n_randS) (m_randS) case_start;
+  let n_randE = Random.int n in
+  let m_randE = Random.int m in
+  let case_end = set_char g (n_randE, m_randE) "E" in
+  Array.set g.(n_randE) (m_randE) case_end;
+
+  g
 ;;
