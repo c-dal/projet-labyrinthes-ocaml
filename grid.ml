@@ -191,7 +191,6 @@ let init_grid n m =
       loop_line (i+1)
     end
   in loop_line 0;
-  (*!!!!!!!!! creer une fonction de test a appeler. si tout va bien on renvoie g, sinon une erreur !!!!!!!!*)
   g
 ;;
 
@@ -205,7 +204,8 @@ let init_full_grid n m =
           g.(i).(j) <- set_case g (i, j);
           loop_col (j+1)
         end
-      in loop_col 0
+      in loop_col 0;
+      loop_line (i+1)
     end
   in loop_line 0;
 g
@@ -415,82 +415,98 @@ let print g =
   let m = Array.length g.(0) in
   Printf.printf "Il y a %d lignes, %d colonnes\n" n m;
   let rec loop_line i =
-    let rec loop_col j k =
 
-      if k = 1 then begin
-        if j = 0 then begin
-          match g.(i).(j).walls.(0) with
-          | true -> Printf.printf "+-+";
-                    loop_col (j+1) 1
-          | false -> Printf.printf "+ +";
-                     loop_col (j+1) 1
-        end
-        else if j = m-1 then begin
-          match g.(i).(j).walls.(0) with
-          | true -> Printf.printf "-+";
-                    Printf.printf "\n";
-                    loop_col 0 2
-          | false -> Printf.printf " +";
-                     Printf.printf "\n";
-                     loop_col 0 2
-        end
-        else begin
-          match g.(i).(j).walls.(0) with
-            | true -> Printf.printf "-+";
+    if i < n then begin 
+      let rec loop_col j k =
+
+        if k = 1 then begin
+          if j = 0 then begin
+            match g.(i).(j).walls.(0) with
+            | true -> Printf.printf "+-+";
                       loop_col (j+1) 1
+            | false -> Printf.printf "+ +";
+                      loop_col (j+1) 1
+          end
+          else if j = m-1 then begin
+            match g.(i).(j).walls.(0) with
+            | true -> Printf.printf "-+";
+                      Printf.printf "\n";
+                      loop_col 0 2
             | false -> Printf.printf " +";
-                       loop_col (j+1) 1
-        end
-      end (* Fin du if k = 1 *)
+                      Printf.printf "\n";
+                      loop_col 0 2
+          end
+          else if j < m-1 then begin
+            match g.(i).(j).walls.(0) with
+              | true -> Printf.printf "-+";
+                        loop_col (j+1) 1
+              | false -> Printf.printf " +";
+                        loop_col (j+1) 1
+          end
+        end (* Fin du if k = 1 *)
 
-      else if k = 2 then begin
-        if j = m-1 && i = n-1 then loop_col 0 3
-        else if j = m-1 then begin
-          match g.(i).(j).chara with
-          | "E" -> Printf.printf "E"
-          | "S" -> Printf.printf "S"
-          | " " | "V" | _ -> Printf.printf " ";
-          match g.(i).(j).walls.(3) with
-          | true -> Printf.printf "|\n";
-          | false -> Printf.printf " \n";
-        end
-        else if j < m-1 then begin
-          if j = 0 then Printf.printf "|";
-          match g.(i).(j).chara with
-          | "E" -> Printf.printf "E"
-          | "S" -> Printf.printf "S"
-          | " " | "V" | _ -> Printf.printf " ";
-          match g.(i).(j).walls.(3) with
-          | true -> Printf.printf "|";
-                    loop_col (j+1) 2
-          | false -> Printf.printf " ";
-                     loop_col (j+1) 2
-        end
-      end (* Fin du else if k = 2 *)
+        else if k = 2 then begin
+          if j = m-1 && i = n-1 then loop_col 0 3
+          else if j = m-1 then begin (*dernier caractère de la ligne i*)
+            match (g.(i).(j).chara, g.(i).(j).walls.(3)) with
+            | ("E", true) -> Printf.printf "E|\n";
+            | ("E", false) -> Printf.printf "E \n";
+            | ("S", true) -> Printf.printf "S|\n";
+            | ("S", false) -> Printf.printf "S \n";
+            | (" ", true) | ("V", true) -> Printf.printf " |\n";
+            | (" ", false) | ("V", false) | _ -> Printf.printf " \n";
+          end
+          else if j < m-1 then begin
+            if j = 0 then Printf.printf "|";
+            match (g.(i).(j).chara, g.(i).(j).walls.(3)) with
+            | ("E", true) -> Printf.printf "E";
+                            Printf.printf "|";
+                            loop_col (j+1) 2
+            | ("E", false) -> Printf.printf "E";
+                              Printf.printf " ";
+                              loop_col (j+1) 2
+            | ("S", true) -> Printf.printf "S";
+                            Printf.printf "|";
+                            loop_col (j+1) 2
+            | ("S", false) -> Printf.printf "S";
+                              Printf.printf " ";
+                              loop_col (j+1) 2
+            | (" ", true) | ("V", true) -> Printf.printf " ";
+                                              Printf.printf "|";
+                                              loop_col (j+1) 2
+            | (" ", false) | ("V", false) | _ -> Printf.printf " ";
+                                                Printf.printf " ";
+                                                loop_col (j+1) 2
+          end
+        end (* Fin du else if k = 2 *)
 
-      else if k = 3 then begin
-        if j = 0 then begin
-          match g.(i).(j).walls.(2) with
-          | true -> Printf.printf "+-+"
-          | false -> Printf.printf "+ +";
-          loop_col (j+1) 3
-        end
-        else if j = n-1 then begin
-          match g.(i).(j).walls.(2) with
-          | true -> Printf.printf "-+"
-          | false -> Printf.printf " +";
-          Printf.printf "\n"
-        end
-        else begin
-          match g.(i).(j).walls.(2) with
-          | true -> Printf.printf "-+"
-          | false -> Printf.printf " +";
-          loop_col (j+1) 3
-        end
-      end (* Fin du else if k = 3 *)
-    
-    in loop_col 0 1;
-    if i < n-1 then loop_line (i+1)
+        else if k = 3 then begin
+          if j = 0 then begin
+            match g.(i).(j).walls.(2) with
+            | true -> Printf.printf "+-+";
+                      loop_col (j+1) 3
+            | false -> Printf.printf "+ +";
+                       loop_col (j+1) 3
+          end
+          else if j = m-1 then begin
+            match g.(i).(j).walls.(2) with
+            | true -> Printf.printf "-+";
+                      Printf.printf "\n"
+            | false -> Printf.printf " +";
+                       Printf.printf "\n"
+          end
+          else if j < m-1 then begin
+            match g.(i).(j).walls.(2) with
+            | true -> Printf.printf "-+";
+                      loop_col (j+1) 3
+            | false -> Printf.printf " +";
+                       loop_col (j+1) 3
+          end
+        end (* Fin du else if k = 3 *)
+      
+      in loop_col 0 1;
+      loop_line (i+1)
+    end
   in loop_line 0
 ;;
 

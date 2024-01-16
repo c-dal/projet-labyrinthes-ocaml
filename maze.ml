@@ -40,12 +40,20 @@ let random_generation n m =
 let test fichier =
   (* Tester si l'affichage read_and_print fichier est bien le même que dans le fichier *)
   (* Tester si l'affichage ([print]) d'une structure grid est bien le même que le fichier qu'on a converti en labyrinthe ([from_file]) *)
+
+  (*
   Printf.printf "On convertit le fichier en labyrinthe.\n";
   let laby = from_file fichier in
   Printf.printf "Fichier convertit !\n";
   Printf.printf "On affiche le labyrinthe : \n";
   print laby;
   Printf.printf "\n";
+  *)
+
+  let g = init_full_grid 3 2 in
+  Printf.printf "On affiche une grille vide : \n";
+  print g;
+  Printf.printf "\n youpi \n"
 ;;
 
 match Array.to_list Sys.argv with
@@ -54,7 +62,7 @@ match Array.to_list Sys.argv with
                              else read_and_print fichier
 | [ _; "solve"; fichier ] -> if not (Sys.file_exists fichier) then Printf.printf "Le fichier '%s' n'existe pas. \n" fichier
                              else solve fichier
-| [ _; "random"; n; m ] -> random_generation n m
+| [ _; "random"; n; m ] -> random_generation n m (* verifier que n et m sont strictement positifs *)
 | [ _; "test"; fichier] -> if not (Sys.file_exists fichier) then Printf.printf "Le fichier '%s' n'existe pas. \n" fichier
                            else test fichier
 | _ -> failwith "Ligne de commande invalide : essayez avec --help."
