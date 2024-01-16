@@ -212,21 +212,6 @@ g
 ;;
 
 let from_file f =
-  (* Idée générale :
-  On parcours chaque ligne du fichier. 
-  - Lorsqu'on rencontre un mur horizontal (-), on considère que c'est le mur du haut de la case sur laquelle on travaille.
-    Cette case doit être modifiée (coordonnées valides et murs updatés) dans le tableau correspondant à la ligne courante.
-    On doit également modifier la case au dessus de la case sur laquelle on travaille (si on est sur la 2eme ou plus ligne du laby) pour lui ajouter un mur du bas.
-    Si ce mur est sur la dernière ligne du fichier, il ne faut pas créer une nouvelle case mais modifier la dernière ligne du tableau de tableaux pour ajouter les murs du bas.
-    ??? Initialiser directement la grille avec les contours ? Donc pas besoin de parcourir la dernière ligne du fichier, à part pour vérifier qu'il est valide. ???
-  - Lorsqu'on rencontre un mur vertical (|), on considère que c'est le mur de gauche de la case sur laquelle on travaille.
-    On doit donc modifier la liste des murs de cette case pour lui ajouter un mur de gauche, et modifier la liste des murs de la case à gauche (si on est sur la 2eme 
-    ou plus colonne du laby) pour lui ajouter un mur droit. 
-    Si ce mur est le dernier élément de la ligne, il faut seulement ajouter un mur droit à la dernière case de la ligne.
-  - Lorsqu'on rencontre un " " ou un + on rappelle la boucle sur le caractère suivant.
-  - Lorsqu'on rencontre un E ou un S on modifie seulement l'élément char de la case courante.
-  *)
-
   (* Création d'une grille de la bonne dimension *)
   let in_c = open_in f in
   (* Nombre de caractères dans le fichier *)
@@ -236,9 +221,6 @@ let from_file f =
   let len_line0 = String.length line0 in 
   (* Nombre de lignes dans le fichier (on retire 1 car il y a une dernière ligne vide dans tous les fichiers). *)
   let nb_line = ((Int64.to_int nb_char)/len_line0)-1 in 
-
-  Printf.printf "Il y a %d lignes dans le fichier, %d caracteres dans la 1ere ligne \n" nb_line len_line0;
-  Printf.printf "Il y a %d cases : %d lignes et %d colonnes\n" (((nb_line-1)/2)*((len_line0-1)/2)) ((nb_line-1)/2) ((len_line0-1)/2);
 
   Printf.printf "Creation de la grille.\n";
   let g = init_grid ((nb_line-1)/2) ((len_line0-1)/2) in
@@ -253,7 +235,7 @@ let from_file f =
       Printf.printf "ligne%d = %s \n" i line0;
       let a = g.(0) in
       Printf.printf "a cree\n";
-      let rec loop1 k =
+      let rec loop_char0 k =
         Printf.printf "k = %d\n" k;
         if k < len_line0 then begin
           Printf.printf "line0.[k] = %c\n" line0.[k];
@@ -267,16 +249,16 @@ let from_file f =
                   failwith "Fichier invalide : bordure du haut mal dessinee. (from_file)"
                 else if k mod 2 = 1 then begin
                   Printf.printf "avant add_wall : ((k+1)/2) = %d \n" ((k+1)/2);
-                  let c = add_wall g (i, k/2) "h" in
+                  let c = add_wall g (0, k/2) "h" in
                   Printf.printf "le mur a ete ajoute\n";
-                  Array.set g.(i) (k/2) c;
+                  Array.set a (k/2) c;
                   Printf.printf "a a ete modifie\n";
-                  loop1 (k+1)
+                  loop_char0 (k+1)
                 end
-                else loop1 (k+1) 
+                else loop_char0 (k+1) 
         end
         else Array.set g 0 a
-      in loop1 0 
+      in loop_char0 0 
     end (* Fin du if i = 0 *)
 
     else if i = nb_line-1 then begin
@@ -286,9 +268,10 @@ let from_file f =
       let ind = (nb_line-2)/2 in
       let a = g.(ind) in
       Printf.printf "a cree\n";
-      let rec loop1 k =
+
+      let rec loop_char_last k =
         Printf.printf "k = %d\n" k;
-        if k < len_line0-1 then begin
+        if k < len_line0 then begin
           Printf.printf "line.[k] = %c\n" line.[k];
           match line.[k] with
           | e -> (* C'est la première ligne du fichier, elle n'est valide
@@ -300,18 +283,15 @@ let from_file f =
                   failwith "Fichier invalide : bordure du haut mal dessinee. (from_file)"
                 else if k mod 2 = 1 then begin
                   Printf.printf "avant add_wall : (ind) = %d, ((k-1)/2) = %d \n" (ind) ((k-1)/2);
-                  let c = add_wall g (ind, (k-1)/2) "h" in
+                  let c = add_wall g (ind, (k-1)/2) "b" in
                   Printf.printf "le mur a ete ajoute\n";
                   Array.set g.(ind) ((k-1)/2) c;
                   Printf.printf "a a ete modifie\n";
-                  loop1 (k+1)
+                  loop_char_last (k+1)
                 end
-                else loop1 (k+1) 
+                else loop_char_last (k+1) 
         end 
-      else if k = len_line0-1 then begin
-        loop1 (k+1)
-      end
-      in loop1 0
+      in loop_char_last 0
     end (* Fin du else if i = nb_line-1 *)
 
     (* On met la ligne courante dans line et on parcourt chaque caractère de la ligne du fichier *)
@@ -332,81 +312,83 @@ let from_file f =
             Printf.printf "i = %d, k = %d\n" i k;
             Printf.printf "i = %d \nligne %d : %s \n" i i line;
 
-            if k < len_line0-1 then begin
+            (*if k < len_line0-1 then begin*)
+              (*let car = line.[k] in*)
+            if k = 0 then begin
               let car = line.[k] in
-              if k = 0 then begin
-                Printf.printf "coucou, k=0\n";
-                if (i mod 2 = 0 && car != '+') || (i mod 2 = 1 && car != '|') then
-                  failwith "Fichier invalide : bordure de gauche mal dessinee. (from_file)"
-                else begin
-                  if i mod 2 = 1 then begin
-                    Printf.printf "indice_l = %d \n" indice_l ;
-                    (* add_wall renvoie coordonnées invalides, à vérifier *)
-                    let c = add_wall g (indice_l, 0) "g" in
-                    Array.set g.(indice_l) 0 c;
-                    loop_char (k+1)
-                  end
+              Printf.printf "coucou, k=0\n";
+              if (i mod 2 = 0 && car != '+') || (i mod 2 = 1 && car != '|') then
+                failwith "Fichier invalide : bordure de gauche mal dessinee. (from_file)"
+              else if  car = '|' then begin
+                if i mod 2 = 1 then begin
+                  Printf.printf "indice_l = %d \n" indice_l ;
+                  (* add_wall renvoie coordonnées invalides, à vérifier *)
+                  let c = add_wall g (indice_l, 0) "g" in
+                  Array.set g.(indice_l) 0 c;
+                  loop_char (k+1)
                 end
-              end (* Fin du if k = 0 *)
+              end
+            end (* Fin du if k = 0 *)
 
-              else begin
-                Printf.printf "car courant : %c, car suivant : %c . \n" car line.[k+1];
-                let indice_c = (k - (k mod 2))/2 in
-                match car with
-                | '+' -> Printf.printf "coucou c'est un + \n";
-                  if k mod 2 = 1 then failwith "Fichier invalide : coin mal place. (from_file)"
-                  else loop_char (k+1)
+            else if k > 0 && k < len_line0-1 then begin
+              let car = line.[k] in
+              Printf.printf "car courant : %c, car suivant : %c . \n" car line.[k+1];
+              let indice_c = (k - (k mod 2))/2 in
+              match car with
+              | '+' -> Printf.printf "coucou c'est un + \n";
+                if k mod 2 = 1 then failwith "Fichier invalide : coin mal place. (from_file)"
+                else loop_char (k+1)
 
-                | '|' -> Printf.printf "coucou c'est un | \n";
-                  if k mod 2 = 1 then failwith "Fichier invalide : mur vertical mal place. (from_file)"
-                  else begin
-                    let c_droite = add_wall g (indice_l, indice_c) "g" in
-                    let c_gauche = add_wall g ((i-1)/2, indice_c-1) "d" in
-                    Array.set a (indice_c) c_droite;
-                    Array.set a (indice_c-1) c_gauche;
-                    loop_char (k+1)
-                  end
-
-                | '-' -> Printf.printf "coucou c'est un - \n";
-                  if k mod 2 = 0 then failwith "Fichier invalide : mur horizontal mal place. (from_file)"
-                  else if i = nb_line-1 then begin
-                    let c = add_wall g (indice_l-1, indice_c) "b" in
-                    Array.set g.(indice_l-1) (indice_c) c;
-                    loop_char (k+1)
-                  end
-                  else begin
-                    let c = add_wall g (indice_l, indice_c) "h" in
-                    Array.set g.(indice_l) indice_c c;
-                    loop_char (k+1)
-                  end
-
-                | 'E' -> Printf.printf "coucou c'est un E \n";
-                  let c = set_char g (indice_l, indice_c) "E" in
-                  Array.set a (indice_c) c;
+              | '|' -> Printf.printf "coucou c'est un | \n";
+                if k mod 2 = 1 then failwith "Fichier invalide : mur vertical mal place. (from_file)"
+                else begin
+                  let c_droite = add_wall g (indice_l, indice_c) "g" in
+                  let c_gauche = add_wall g ((i-1)/2, indice_c-1) "d" in
+                  Array.set a (indice_c) c_droite;
+                  Array.set a (indice_c-1) c_gauche;
                   loop_char (k+1)
+                end
 
-                | 'S' -> Printf.printf "coucou c'est un S \n";
-                  let c = set_char g (indice_l, indice_c) "S" in
-                  Array.set a (indice_c) c;
+              | '-' -> Printf.printf "coucou c'est un - \n";
+                if k mod 2 = 0 then failwith "Fichier invalide : mur horizontal mal place. (from_file)"
+                else if i = nb_line-1 then begin
+                  let c = add_wall g (indice_l-1, indice_c) "b" in
+                  Array.set g.(indice_l-1) (indice_c) c;
                   loop_char (k+1)
-
-                | ' ' -> Printf.printf "coucou c'est vide \n";
-                  let c = set_char g (indice_l, indice_c) "N" in
-                  Array.set a (indice_c) c;
+                end
+                else begin
+                  let c = add_wall g (indice_l, indice_c) "h" in
+                  Array.set g.(indice_l) indice_c c;
                   loop_char (k+1)
+                end
 
-                | _ -> failwith "Fichier invalide : caractere inconnu. (from_file)" 
-      (* Fonction fichier invalide : une bordure tout autour. Verif longueur 1ere ligne. *)
-              end (* Fin du else (if k = 0) *)
-            end (* Fin de k < len_line0-1 *)
+              | 'E' -> let c = set_char g (indice_l, indice_c) "E" in
+                Array.set a (indice_c) c;
+                loop_char (k+1)
+
+              | 'S' -> let c = set_char g (indice_l, indice_c) "S" in
+                Array.set a (indice_c) c;
+                loop_char (k+1)
+
+              | ' ' -> let c = set_char g (indice_l, indice_c) "N" in
+                Array.set a (indice_c) c;
+                loop_char (k+1)
+
+              | _ -> failwith "Fichier invalide : caractere inconnu. (from_file)" 
+            end (* Fin du else if k > 0 && k < len_line0-1 *)
+            else if k = len_line0-1 then begin
+              (* do something *)
+            end (* Fin du else if k = len_line0-1 *)
 
           in loop_char 0;
-          Array.set g indice_l a; (* On réinsère la ligne i dans g. *)
+          (* On réinsère la ligne i du fichier dans g (ligne indice_l de la grille qui correspond à l'array a). *)
+          Array.set g indice_l a; 
           loop_line in_c (i+1)
+          
         end (* Fin du else (if String.length line != len_line1) *)
+      (* Fin du match *)
     end (* Fin du else if i < nb_line-1 *)
     else close_in in_c;
-    loop_line in_c (i+1)
 
   in loop_line in_c 0;
   g

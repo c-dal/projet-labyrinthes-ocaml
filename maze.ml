@@ -43,10 +43,9 @@ let test fichier =
   Printf.printf "On convertit le fichier en labyrinthe.\n";
   let laby = from_file fichier in
   Printf.printf "Fichier convertit !\n";
-  (*
   Printf.printf "On affiche le labyrinthe : \n";
   print laby;
-  Printf.printf "\n";*)
+  Printf.printf "\n";
 ;;
 
 match Array.to_list Sys.argv with
