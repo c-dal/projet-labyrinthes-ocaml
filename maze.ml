@@ -51,9 +51,18 @@ let test fichier =
   *)
 
 
-  let g1 = init_full_grid 3 2 in
+  let g1 = init_grid 6 6 in
   Printf.printf "On affiche une grille pleine : \n";
   print g1;
+
+  (*let g2 = generate_laby 3 3 in
+  Printf.printf "On affiche un laby aléa : \n";
+  print g2;
+
+  let g3 = from_file "test/maze_3x2.laby" in
+  Printf.printf "On solve : \n";
+  print g3;
+  Printf.printf "E is here : (%d, %d) \n" (fst (solve_laby g3)) (snd (solve_laby g3));*)
 ;;
 
 match Array.to_list Sys.argv with

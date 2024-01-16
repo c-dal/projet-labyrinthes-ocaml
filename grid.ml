@@ -95,16 +95,18 @@ let find_Start g =
   let m = Array.length g.(0) in
   let s = Array.make 2 (-1) in
   let rec loop_line i =
-    let rec loop_col j =
-      if j < m then begin
-        if g.(i).(j).chara = "S" then begin
-          Array.set s 0 i;
-          Array.set s 1 j 
+    if i < n then begin
+      let rec loop_col j =
+        if j < m then begin
+          if g.(i).(j).chara = "S" then begin
+            Array.set s 0 i;
+            Array.set s 1 j 
+          end
+          else loop_col (j+1)
         end
-        else loop_col (j+1)
-      end
-    in loop_col 0;
-    if i < n then loop_line (i+1)
+      in loop_col 0;
+     loop_line (i+1)
+    end
   in loop_line 0;
   if s.(0) = -1 && s.(1) = -1 then failwith "Labyrinthe invalide : pas de start (find_Start)."
   else (s.(0), s.(1))
@@ -516,34 +518,45 @@ let print g =
 ;;
 
 let solve_laby g =
+  Printf.printf "Find_start \n";
   let s = find_Start g in
+  Printf.printf "set \n";
   let case_s = set_char g s "N" in
+  Printf.printf "set2 \n";
   Array.set g.(fst s) (snd s) case_s;
+  Printf.printf "make \n";
   let e = Array.make 2 (-1) in
 
   let rec loop_chemin i j =
 
-    if g.(i).(j).chara = "E" then begin
-      Array.set e 0 i;
-      Array.set e 1 j;
-    end
+    if i > 0 && i < Array.length g && j > 0 && j < Array.length g.(0) then begin
 
-    (* else if g.(i).(j).chara = "V" then *)
+      Printf.printf "Test 1 \n";
+      if g.(i).(j).chara = "E" then begin
+        Array.set e 0 i;
+        Array.set e 1 j;
+      end
 
-    else if not(visited g (i, j)) then begin
-      let case_courante = set_char g (i, j) "V" in
-      Array.set g.(i) (j) case_courante;
-      let p = cases_possibles g (i, j) in
+      (* else if g.(i).(j).chara = "V" then *)
 
-      let rec loop_cases_possibles c =
-        if c < 4 then begin
-          if p.(c) = (-1, -1) then loop_cases_possibles (c+1)
-          else begin
-            loop_chemin (fst p.(c)) (snd p.(c));
-            loop_cases_possibles (c+1)
+      else if not(visited g (i, j)) then begin
+        Printf.printf "Test 2 \n";
+        let case_courante = set_char g (i, j) "V" in
+        Array.set g.(i) (j) case_courante;
+        let p = cases_possibles g (i, j) in
+
+        let rec loop_cases_possibles c =
+          Printf.printf "C = \n";
+          if c < 4 then begin
+            if p.(c) = (-1, -1) then loop_cases_possibles (c+1)
+            else begin
+              loop_chemin (fst p.(c)) (snd p.(c));
+              loop_cases_possibles (c+1)
+            end
           end
-        end
-      in loop_cases_possibles 0
+        in loop_cases_possibles 0
+
+      end
 
     end
   
@@ -553,7 +566,7 @@ let solve_laby g =
   else (e.(0), e.(1))
 ;;
 
-let generate_laby n m =
+(*let generate_laby n m =
   let g = init_full_grid n m in
 
   let rec loop_create_laby i j =
@@ -594,6 +607,81 @@ let generate_laby n m =
             end
           end
         in loop_neighbours (Random.int 4)
+
+      end
+    
+    end
+  in loop_create_laby 0 0;
+
+  let n_randS = Random.int n in
+  let m_randS = Random.int m in
+  let case_start = set_char g (n_randS, m_randS) "S" in
+  Array.set g.(n_randS) (m_randS) case_start;
+  let n_randE = Random.int n in
+  let m_randE = Random.int m in
+  let case_end = set_char g (n_randE, m_randE) "E" in
+  Array.set g.(n_randE) (m_randE) case_end;
+
+  g
+;;*)
+
+let generate_laby n m =
+  let g = init_full_grid n m in
+
+  let rec loop_create_laby i j =
+    if i > 0 && i < n && j > 0 && j < m then begin
+
+      if not(visited g (i, j)) then begin
+        let case_courante = set_char g (i, j) "V" in
+        Array.set g.(i) (j) case_courante;
+        let n = neighbours g (i, j) in
+        let ind_n = Array.make 4 1 in
+        let rec loop_rand_neighbour ind =
+          let r = Random.int 4 in
+          if ind.(r) = 0 then r
+          else loop_rand_neighbour ind
+        in
+
+        let rec loop_neighbours c =
+          if c < 4 then begin
+            if n.(c) = (-1, -1) then begin
+              Array.set ind_n c 0;
+              loop_neighbours (loop_rand_neighbour ind_n)
+            end
+            else begin
+              match c with
+              | 0 -> 
+                Array.set ind_n 0 0;
+                if g.(fst n.(c)).(snd n.(c)).walls.(0) = true then begin
+                  let del = del_wall g (i, j) "h" in
+                  Array.set g.(i) j del;
+                  loop_create_laby (fst n.(c)) (snd n.(c))
+                end
+              | 1 -> 
+                Array.set ind_n 1 0;
+                if g.(fst n.(c)).(snd n.(c)).walls.(1) = true then begin
+                  let del = del_wall g (i, j) "b" in
+                  Array.set g.(i) j del;
+                  loop_create_laby (fst n.(c)) (snd n.(c))
+                end
+              | 2 -> 
+                Array.set ind_n 2 0;
+                if g.(fst n.(c)).(snd n.(c)).walls.(2) = true then begin
+                  let del = del_wall g (i, j) "g" in
+                  Array.set g.(i) j del;
+                  loop_create_laby (fst n.(c)) (snd n.(c))
+                end
+              | 3 -> 
+                Array.set ind_n 3 0;
+                if g.(fst n.(c)).(snd n.(c)).walls.(3) = true then begin
+                  let del = del_wall g (i, j) "d" in
+                  Array.set g.(i) j del;
+                  loop_create_laby (fst n.(c)) (snd n.(c))
+                end
+              | _ -> loop_neighbours (loop_rand_neighbour ind_n);
+            end
+          end
+        in loop_neighbours (loop_rand_neighbour ind_n)
 
       end
     
