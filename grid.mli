@@ -56,9 +56,6 @@ val cases_possibles : grid -> (int*int) -> (int*int) array
 val visited : grid -> (int*int) -> bool
 (** [visited] renvoie true si la case de coordonnées [cd] dans la grille [g] a déjà été visitée, false sinon *)
 
-val visited : grid -> (int*int) -> bool
-(** [visited] renvoie true si la case de coordonnées [cd] dans la grille [g] a déjà été visitée, false sinon *)
-
 val from_file : string -> grid
 (** [from_file c_in] lit les lignes se trouvant dans le descripteur de fichier [c_in] et construit une grille. Peut lever une exception si le fichier n’est pas au bon format *)
 

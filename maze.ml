@@ -38,9 +38,6 @@ let random_generation n m =
 ;;
 
 let test fichier =
-  (* Tester si l'affichage read_and_print fichier est bien le même que dans le fichier *)
-  (* Tester si l'affichage ([print]) d'une structure grid est bien le même que le fichier qu'on a converti en labyrinthe ([from_file]) *)
-
   (*
   Printf.printf "On convertit le fichier en labyrinthe.\n";
   let laby = from_file fichier in
@@ -50,22 +47,23 @@ let test fichier =
   Printf.printf "\n";
   *)
 
-  (*let g0 = init_full_grid 4 5 in
+  let g0 = init_full_grid 4 5 in
   Printf.printf "On affiche une grille pleine : \n";
-  print g0;*)
+  print g0;
+  
 
-  (*let g1 = init_grid 6 6 in
-  Printf.printf "On affiche une grille vide : \n";
-  print g1;*)
-
-  let g2 = generate_laby 3 2 in
+  let g1 = init_grid 6 6 in
+  Printf.printf "\nOn affiche une grille vide : \n";
+  print g1;
+  
+  (*let g2 = generate_laby 3 2 in
   Printf.printf "On affiche un laby aléa : \n";
-  print g2;
+  print g2;*)
 
-  (*let g3 = from_file "test/maze_3x2.laby" in
-  Printf.printf "On solve : \n";
-  print g3;*)
-  (*Printf.printf "E is here : (%d, %d) \n" (fst (solve_laby g3)) (snd (solve_laby g3));*)
+  let g3 = from_file "test/maze_3x2.laby" in
+  Printf.printf "\nOn résout : \n";
+  print g3;
+  Printf.printf "E is here : (%d, %d) \n" (fst (solve_laby g3)) (snd (solve_laby g3));
 ;;
 
 match Array.to_list Sys.argv with

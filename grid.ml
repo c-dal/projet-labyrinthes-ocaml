@@ -36,7 +36,6 @@ let add_wall g cd w =
   else begin
     let c = g.(i).(j) in
     let c1, c2 = c.coord in
-    Printf.printf "cd = (%d, %d) != (%d, %d)\n" i j c1 c2;
     if c1 != i || c2 != j then failwith "Coordonnees invalides (add_wall)."
     else begin
       match w with
@@ -222,10 +221,8 @@ let from_file f =
   let line0 = input_line in_c in 
   (* Nombre de caractères dans une ligne *)
   let len_line0 = String.length line0 in 
-  Printf.printf "len_line0 = %d\n" len_line0;
   (* Nombre de lignes dans le fichier (on retire 1 car il y a une dernière ligne vide dans tous les fichiers). *)
   let nb_line = ((Int64.to_int nb_char)/len_line0)-1 in 
-  Printf.printf "nb_line = %d\n" nb_line;
 
   let g = init_grid ((nb_line-1)/2) ((len_line0-1)/2) in
 
@@ -235,7 +232,6 @@ let from_file f =
     (* Si c'est la première ligne du fichier, cas particulier : toute la bordure doit être pleine, 
        donc on doit alterner les '+' et les '-'. *)
     if i = 0 then begin
-      Printf.printf "ligne%d = %s \n" i line0;
       let a = g.(0) in
       let rec loop_char0 k =
         if k < len_line0 then begin
@@ -256,16 +252,10 @@ let from_file f =
     end (* Fin du if i = 0 *)
 
     else if i = nb_line-1 then begin
-      Printf.printf "Test 2 \n";
       let line = input_line in_c in
-      Printf.printf "ligne%d = %s \n" i line;
-      Printf.printf "(nb_line-2)/2 = %d \n" ((nb_line-2)/2);
       let ind = (nb_line-2)/2 in
-      let a = g.(ind) in
       let rec loop_char_last k =
-        Printf.printf "k = %d\n" k;
         if k < len_line0 then begin
-          Printf.printf "line.[k] = %c\n" line.[k];
           match line.[k] with
           (* C'est la première ligne du fichier, elle n'est valide que si les caractères sont + ou - exclusivement.
              On vérifie donc en fonction de la parité de k si c'est le bon caractère, sinon le fichier est invalide. *)
@@ -283,7 +273,6 @@ let from_file f =
     (* On met la ligne courante dans line et on parcourt chaque caractère de la ligne du fichier *)
     else if i < nb_line-1 then begin
       let line = input_line in_c in
-      Printf.printf "i = %d \nligne %d : %s \n" i i line;
 
       match line with
       | e -> 
@@ -310,7 +299,6 @@ let from_file f =
 
             else if k > 0 && k < len_line0-1 then begin
               let car = line.[k] in
-              Printf.printf "car courant : %c, car suivant : %c . \n" car line.[k+1];
               let indice_c = (k - (k mod 2))/2 in
               match car with
               | '+' -> if k mod 2 = 1 then failwith "Fichier invalide : coin mal place. (from_file)"
@@ -346,6 +334,10 @@ let from_file f =
                        loop_char (k+1)
 
               | ' ' -> let c = set_char g (indice_l, indice_c) "N" in
+                       Array.set a (indice_c) c;
+                       loop_char (k+1)
+
+              | '.' -> let c = set_char g (indice_l, indice_c) "V" in
                        Array.set a (indice_c) c;
                        loop_char (k+1)
 
@@ -398,7 +390,6 @@ let dump_file in_c =
 let print g =
   let n = Array.length g in
   let m = Array.length g.(0) in
-  Printf.printf "Il y a %d lignes, %d colonnes :\n" n m;
 
   let rec loop_line i =
 
@@ -455,7 +446,6 @@ let print g =
         else if j = m then Printf.printf "+";
       in
       loop_col 0;
-      Printf.printf "\n"
     end
 
   in
