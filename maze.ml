@@ -39,31 +39,32 @@ let random_generation n m =
 
 let test fichier =
   (*
-  Printf.printf "On convertit le fichier en labyrinthe.\n";
+  Printf.printf "On convertit le fichier en labyrinthe. \n";
   let laby = from_file fichier in
-  Printf.printf "Fichier convertit !\n";
+  Printf.printf "Fichier convertit ! \n";
   Printf.printf "On affiche le labyrinthe : \n";
   print laby;
   Printf.printf "\n";
   *)
 
   let g0 = init_full_grid 4 5 in
-  Printf.printf "On affiche une grille pleine : \n";
+  Printf.printf "\nOn affiche une grille pleine : \n";
   print g0;
-  
 
   let g1 = init_grid 6 6 in
   Printf.printf "\nOn affiche une grille vide : \n";
   print g1;
+  Printf.printf "\n";
   
   (*let g2 = generate_laby 3 2 in
-  Printf.printf "On affiche un laby aléa : \n";
+  Printf.printf "\nOn affiche un laby aléa : \n";
   print g2;*)
 
-  let g3 = from_file "test/maze_3x2.laby" in
-  Printf.printf "\nOn résout : \n";
+  let g3 = from_file fichier in
   print g3;
-  Printf.printf "E is here : (%d, %d) \n" (fst (solve_laby g3)) (snd (solve_laby g3));
+  Printf.printf "\nOn résout : \n";
+  let e = solve_laby g3 in
+  Printf.printf "\nRésolu. \n";
 ;;
 
 match Array.to_list Sys.argv with

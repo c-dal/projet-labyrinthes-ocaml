@@ -48,10 +48,10 @@ val caseG : grid -> (int*int) -> (int*int)
 (** [caseG] renvoie les coordonnées du voisin de gauche de la case de coordonnées [cd] *)
 
 val neighbours : grid -> (int*int) -> (int*int) array
-(** [neighbours] renvoie un tableau des coordonnées des voisins de la case de coordonnées [cd] *)
+(** [neighbours] renvoie un tableau des coordonnées des voisins de la case de coordonnées [cd] de la forme {H, D, B, G} *)
 
 val cases_possibles : grid -> (int*int) -> (int*int) array
-(** [cases_possibles] renvoie un tableau des coordonnées des cases accessibles à la case de coordonnées [cd], c'est-à-dire sans mur entre *)
+(** [cases_possibles] renvoie un tableau des coordonnées des cases accessibles à la case de coordonnées [cd], c'est-à-dire sans mur les séparant *)
 
 val visited : grid -> (int*int) -> bool
 (** [visited] renvoie true si la case de coordonnées [cd] dans la grille [g] a déjà été visitée, false sinon *)

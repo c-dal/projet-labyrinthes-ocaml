@@ -92,7 +92,7 @@ let is_End g cd =
 let find_Start g =
   let n = Array.length g in
   let m = Array.length g.(0) in
-  let s = Array.make 2 (-1) in
+  let s = [|-1; -1|] in
   let rec loop_line i =
     if i < n then begin
       let rec loop_col j =
@@ -145,7 +145,7 @@ let caseG g cd =
 
 let neighbours g cd = 
   (* Renvoie un array de la forme [H, B, G, D]. *)
-  let n = Array.make 4 (-1, -1) in
+  let n = [|(-1, -1); (-1, -1); (-1, -1); (-1, -1)|] in
   Array.set n 0 (caseH g cd);
   Array.set n 1 (caseD g cd);
   Array.set n 2 (caseB g cd);
@@ -157,7 +157,7 @@ let cases_possibles g cd =
   let i, j = cd in
   let c1, c2 = g.(i).(j).coord in
   if c1 != i || c2 != j || i < 0 || j < 0 then failwith "Coordonnees invalides (cases_possibles).";
-  let p = Array.make 4 (-1, -1) in
+  let p = [|(-1, -1); (-1, -1); (-1, -1); (-1, -1)|] in
   let n = neighbours g cd in
   if n.(0) != (-1, -1) then
     if g.(i).(j).walls.(0) = false then Array.set p 0 ((fst n.(0))-1, snd n.(0));
@@ -179,7 +179,7 @@ let visited g cd =
 ;;
 
 let init_grid n m =
-  let w = Array.make 4 false in
+  let w = [|false; false; false; false|] in
   let g = Array.make_matrix n m {coord = (-1, -1); chara = "N"; walls = w} in
   let rec loop_line i = 
     if i < n then begin
@@ -196,7 +196,7 @@ let init_grid n m =
 ;;
 
 let init_full_grid n m =
-  let w = Array.make 4 true in
+  let w = [|true; true; true; true|] in
   let g = Array.make_matrix n m {coord = (-1, -1); chara = "N"; walls = w} in
   let rec loop_line i = 
     if i < n then begin
@@ -371,22 +371,6 @@ let from_file f =
   g
 ;;
 
-(*
-let dump_file in_c =
-  let rec loop in_c =
-    try
-      match input_line in_c with
-      | e -> 
-        Printf.printf "%s\n" e;
-        loop in_c
-    with
-      | End_of_file -> 
-        Printf.printf "\n";
-        close_in in_c
-  in loop in_c
-;;
-*)
-
 let print g =
   let n = Array.length g in
   let m = Array.length g.(0) in
@@ -395,7 +379,7 @@ let print g =
 
     if i < n then begin
 
-      let rec loop_col j = (* Murs verticaux *)
+      let rec loop_col j = (* Murs horizontaux *)
         if j < m then begin
           if g.(i).(j).walls.(0) then Printf.printf "+-"
           else Printf.printf "+ ";
@@ -405,7 +389,7 @@ let print g =
       in loop_col 0;
       Printf.printf "\n";
 
-      let rec loop_col j = (* Cases *)
+      let rec loop_col j = (* Cases et murs verticaux *)
         if j < m then begin
           if g.(i).(j).walls.(3) then begin
             match g.(i).(j).chara with
@@ -456,7 +440,7 @@ let solve_laby g =
   let s = find_Start g in
   let case_s = set_char g s "N" in
   Array.set g.(fst s) (snd s) case_s;
-  let e = Array.make 2 (-1) in
+  let e = [|-1; -1|] in
 
   let rec loop_chemin i j =
 
@@ -467,6 +451,9 @@ let solve_laby g =
         Array.set e 1 j;
       end
 
+      (* Si la case n'a pas déjà été visitée, on la met à 'V' et on fait l'algorithme suivant :
+         On cherche les chemins possibles à partir de la case courante, ie les cases voisines sans mur qui les sépare,
+         puis à partir de ces cases, on boucle sur loop_chemin. *)
       else if not(visited g (i, j)) then begin
         let case_courante = set_char g (i, j) "V" in
         Array.set g.(i) (j) case_courante;
@@ -500,11 +487,14 @@ let generate_laby n m =
 
     if i >= 0 && i < n && j >= 0 && j < m then begin
 
+      (* Si la case n'a pas déjà été visitée, on la met à 'V' et on fait l'algorithme suivant :
+         On prend ses voisins aléatoirement et on retire le mur qui les sépare, puis à partir de cette nouvelle case,
+         on boucle sur loop_chemin. *)
       if not(visited g (i, j)) then begin
         let case_courante = set_char g (i, j) "V" in
         Array.set g.(i) (j) case_courante;
         let nbs = neighbours g (i, j) in
-        let ind_n = Array.make 4 1 in
+        let ind_n = [|1; 1; 1; 1|] in
         let rec loop_rand_neighbour ind =
           let r = Random.int 4 in
           if ind.(r) = 0 then r
@@ -560,6 +550,7 @@ let generate_laby n m =
     end
   in loop_create_laby 0 0;
 
+  (* On pose une entrée et une sortie aléatoirement *)
   let n_randS = Random.int n in
   let m_randS = Random.int m in
   let case_start = set_char g (n_randS, m_randS) "S" in
@@ -570,4 +561,4 @@ let generate_laby n m =
   Array.set g.(n_randE) (m_randE) case_end;
 
   g
-;; 
+;;
