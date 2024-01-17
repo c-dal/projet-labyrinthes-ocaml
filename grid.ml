@@ -470,7 +470,7 @@ let solve_laby g =
 
   let rec loop_chemin i j =
 
-    if i > 0 && i < Array.length g && j > 0 && j < Array.length g.(0) then begin
+    if i >= 0 && i < Array.length g && j >= 0 && j < Array.length g.(0) then begin
 
       if g.(i).(j).chara = "E" then begin
         Array.set e 0 i;
@@ -507,7 +507,8 @@ let generate_laby n m =
   let g = init_full_grid n m in
 
   let rec loop_create_laby i j =
-    if i > 0 && i < n && j > 0 && j < m then begin
+
+    if i >= 0 && i < n && j >= 0 && j < m then begin
 
       if not(visited g (i, j)) then begin
         let case_courante = set_char g (i, j) "V" in
@@ -521,6 +522,7 @@ let generate_laby n m =
         in
 
         let rec loop_neighbours k =
+          Printf.printf "k : %d\n" k;
           if k < 4 then begin
             if nbs.(k) = (-1, -1) then begin
               Array.set ind_n k 0;
@@ -528,16 +530,14 @@ let generate_laby n m =
             end
             else begin
               match k with
-              | 0 -> 
-                Printf.printf "1\n";
+              | 0 -> Printf.printf "1\n";
                 Array.set ind_n 0 0;
                 if g.(fst nbs.(k)).(snd nbs.(k)).walls.(0) = true then begin
                   let del = del_wall g (i, j) "h" in
                   Array.set g.(i) j del;
                   loop_create_laby (fst nbs.(k)) (snd nbs.(k))
                 end
-              | 1 -> 
-                Printf.printf "2\n";
+              | 1 -> Printf.printf "2\n";
                 Array.set ind_n 1 0;
                 if g.(fst nbs.(k)).(snd nbs.(k)).walls.(1) = true then begin
                   let del = del_wall g (i, j) "b" in
@@ -580,4 +580,4 @@ let generate_laby n m =
   Array.set g.(n_randE) (m_randE) case_end;
 
   g
-;;
+;; 
